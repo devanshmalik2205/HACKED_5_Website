@@ -56,6 +56,7 @@ class ErrorBoundary extends React.Component {
 const ASSETS = {
   logo: '/logo_hacked.svg',
   teaserVideo: '/hacked_teaser.mp4',
+  tiersVideo: '/tiers.mp4',
   galleryBases: [
     '/gallery/art1',
     '/gallery/art2',
@@ -419,7 +420,7 @@ const BrandLogoCard = ({ name, slug }) => {
   return (
     <div
       title={name}
-      className="shrink-0 w-[170px] sm:w-[200px] h-[68px] sm:h-[76px] mx-2 sm:mx-2.5 px-5 rounded-2xl bg-[#030407]/80 border border-white/10 hover:border-[#5CE1E6]/55 flex items-center justify-center transition-all duration-300 group"
+      className="shrink-0 w-[220px] sm:w-[270px] md:w-[300px] h-[96px] sm:h-[116px] md:h-[126px] mx-3 sm:mx-4 px-6 rounded-2xl bg-[#030407]/80 border border-white/10 hover:border-[#5CE1E6]/55 flex items-center justify-center transition-all duration-300 group"
     >
       {hasLogo ? (
         <img
@@ -427,10 +428,10 @@ const BrandLogoCard = ({ name, slug }) => {
           alt={name}
           loading="lazy"
           onError={() => setExtIdx((i) => i + 1)}
-          className="max-h-9 sm:max-h-10 max-w-[130px] sm:max-w-[150px] object-contain opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all"
+          className="max-h-16 sm:max-h-20 md:max-h-24 max-w-[180px] sm:max-w-[220px] md:max-w-[240px] object-contain opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all"
         />
       ) : (
-        <span className="font-mono-code text-xs sm:text-sm font-semibold tracking-wider text-slate-200 group-hover:text-[#5CE1E6] transition-colors whitespace-nowrap">
+        <span className="font-mono-code text-sm sm:text-base font-semibold tracking-wider text-slate-200 group-hover:text-[#5CE1E6] transition-colors whitespace-nowrap">
           {name}
         </span>
       )}
@@ -1396,7 +1397,27 @@ function HackedAppContent() {
           SECTION 5: SPONSORS & PARTNERSHIP MATRIX
       ====================================================================== */}
       <section id="sponsors" className="py-20 sm:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        {/* Tiers Video Background Overlay */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-screen pointer-events-none z-0"
+        >
+          <source src={ASSETS.tiersVideo} type="video/mp4" />
+        </video>
+
+        {/* Radial & Edge Vignette for Text & Card Legibility */}
+        <div
+          className="absolute inset-0 z-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at center, rgba(3,4,7,0.28) 0%, rgba(3,4,7,0.86) 80%, #030407 100%)',
+          }}
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
             <div>
               <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#FF4D8D] block mb-2">
@@ -1459,15 +1480,15 @@ function HackedAppContent() {
         </div>
 
         {/* Full-Bleed Previous Sponsors Dual-Row Automatic Marquee Slider */}
-        <div className="w-full py-10 sm:py-12 border-y border-white/10 bg-[#030407]/60 overflow-hidden">
-          <div className="text-center mb-8 px-4">
-            <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-slate-400">
+        <div className="relative z-10 w-full py-14 sm:py-16 border-y border-white/10 bg-[#030407]/60 backdrop-blur-sm overflow-hidden">
+          <div className="text-center mb-10 px-4">
+            <span className="font-mono-code text-xs sm:text-sm tracking-[0.25em] uppercase text-slate-400">
               TRUSTED BY INDUSTRY LEADERS IN PREVIOUS EDITIONS
             </span>
           </div>
 
           <div
-            className="space-y-4 w-full overflow-hidden"
+            className="space-y-6 w-full overflow-hidden"
             style={{
               maskImage: 'linear-gradient(90deg, transparent, black 6%, black 94%, transparent)',
               WebkitMaskImage: 'linear-gradient(90deg, transparent, black 6%, black 94%, transparent)',
