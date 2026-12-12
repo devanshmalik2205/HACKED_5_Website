@@ -632,21 +632,20 @@ function HackedAppContent() {
         </div>
       </header>
 
-      {/* Give the teaser its own row so navigation and copy cannot cover its frame. */}
+      {/* Keep the teaser behind the original hero content and overlay. */}
       <section id="home" className="event-hero">
-        <div className="hero-media">
-          <video
-            className="hero-video"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            aria-label="HACKED 5.0 Into the Unknown teaser"
-          >
-            <source src={ASSETS.teaserVideo} type="video/mp4" />
-          </video>
-        </div>
+        <video
+          className="hero-video"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-label="HACKED 5.0 Into the Unknown teaser"
+        >
+          <source src={ASSETS.teaserVideo} type="video/mp4" />
+        </video>
+        <div className="hero-shade" aria-hidden="true" />
 
         <div className="hero-content">
           <p className="hero-presenter font-mono-code">SATA PRESENTS</p>
