@@ -8,7 +8,8 @@ import PeridotCore from './components/originkit/ui/prism-glass-dodecahedron';
 import MorphingGlassTorus from './components/originkit/ui/morphing-glass-torus';
 import TransparentGlassCube from './components/originkit/ui/transparent-glass-cube';
 import AmyChatbot from './components/AmyChatbot';
-import LiquidGlassCluster, { DUMMY_BACKDROP } from './components/originkit/ui/glass-icon';
+import LiquidGlassCluster from './components/originkit/ui/glass-icon';
+import PreListingModal from './components/PreListingModal';
 
 /**
  * ============================================================================
@@ -438,8 +439,6 @@ function HackedAppContent() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scheduleFilter, setScheduleFilter] = useState('all');
   const [isNotifyOpen, setIsNotifyOpen] = useState(false);
-  const [notifySubmitted, setNotifySubmitted] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '' });
   const [isCursorOnGallery, setIsCursorOnGallery] = useState(false);
   const [galleryLensWidth, setGalleryLensWidth] = useState(1.65);
   const [galleryCardSize, setGalleryCardSize] = useState({ width: 400, height: 300 });
@@ -571,21 +570,13 @@ function HackedAppContent() {
 
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setIsMenuOpen(false);
+      if (e.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  const handleNotifySubmit = (e) => {
-    e.preventDefault();
-    setNotifySubmitted(true);
-    setTimeout(() => {
-      setIsNotifyOpen(false);
-      setNotifySubmitted(false);
-      setFormData({ name: '', email: '' });
-    }, 2200);
-  };
 
   const scheduleItems = [
     // DAY 01 (LAUNCH)
@@ -1918,70 +1909,12 @@ function HackedAppContent() {
       </footer>
 
       {/* =====================================================================
-          CUSTOM MODAL: DATE ANNOUNCEMENT WAITLIST
+          PRE-LISTING MODAL: GOOGLE SHEETS PRIORITY WAITLIST
       ====================================================================== */}
-      {isNotifyOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030407]/85 backdrop-blur-xl">
-          <div className="chromatic-card rounded-3xl max-w-md w-full p-7 sm:p-8 relative">
-            <button
-              onClick={() => setIsNotifyOpen(false)}
-              aria-label="Close modal"
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 text-slate-300 hover:text-white flex items-center justify-center"
-            >
-              <Icons.Close className="w-4 h-4" />
-            </button>
-            <span className="font-mono-code text-[11px] tracking-widest uppercase text-[#5CE1E6]">
-              HACKED 5.0 TELEMETRY
-            </span>
-            <h3 className="font-cinzel text-2xl font-bold text-white uppercase mt-1 mb-2">
-              Enter the Unknown First
-            </h3>
-            <p className="text-slate-400 text-xs sm:text-sm mb-6">
-              Official hackathon dates and Devfolio/Unstop registration links will drop soon. Leave your details to receive instant priority access.
-            </p>
-
-            {!notifySubmitted ? (
-              <form onSubmit={handleNotifySubmit} className="space-y-4">
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder="Your Full Name"
-                  className="w-full px-4 py-3 rounded-xl bg-[#030407] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#5CE1E6]"
-                />
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  placeholder="you@college.edu.in"
-                  className="w-full px-4 py-3 rounded-xl bg-[#030407] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#5CE1E6]"
-                />
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-full bg-white text-[#030407] font-bold text-xs tracking-[0.15em] uppercase hover:bg-[#5CE1E6] transition-colors"
-                >
-                  Lock Priority Notification
-                </button>
-              </form>
-            ) : (
-              <div className="text-center py-4">
-                <div className="text-[#5CE1E6] font-mono-code text-sm font-bold mb-1">
-                  ✓ SIGNAL LOCKED
-                </div>
-                <p className="text-slate-300 text-xs">
-                  You will be the first to know when Hacked 5.0 dates are announced!
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <PreListingModal
+        isOpen={isNotifyOpen}
+        onClose={() => setIsNotifyOpen(false)}
+      />
       {/* =====================================================================
           AMY — INTERACTIVE CLAY ROBOT CHATBOT (BOTTOM RIGHT)
       ====================================================================== */}
