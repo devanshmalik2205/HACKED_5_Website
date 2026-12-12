@@ -8,6 +8,7 @@ import PeridotCore from './components/originkit/ui/prism-glass-dodecahedron';
 import MorphingGlassTorus from './components/originkit/ui/morphing-glass-torus';
 import TransparentGlassCube from './components/originkit/ui/transparent-glass-cube';
 import AmyChatbot from './components/AmyChatbot';
+import LiquidGlassCluster, { DUMMY_BACKDROP } from './components/originkit/ui/glass-icon';
 
 /**
  * ============================================================================
@@ -234,158 +235,6 @@ const HackedLogoMark = ({ className = 'w-8 h-8' }) => {
 };
 
 /**
- * Dependency-Free Interactive 3D Chromatic Octahedron & Recursive Glass Tunnel
- * Runs smoothly on any browser/Vite setup without external WebGL dependencies.
- */
-const ChromaticPrismCanvas = () => {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animationFrameId;
-    let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
-
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetX = 0;
-    let targetY = 0;
-
-    const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
-      width = canvas.width = canvas.parentElement.clientWidth || window.innerWidth;
-      height = canvas.height = canvas.parentElement.clientHeight || window.innerHeight;
-    };
-
-    const handleMouseMove = (e) => {
-      targetX = (e.clientX / window.innerWidth - 0.5) * 60;
-      targetY = (e.clientY / window.innerHeight - 0.5) * 60;
-    };
-
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    // 3D Octahedron Vertices & Edges
-    const vertices = [
-      [0, -1.6, 0],
-      [1.3, 0, 0],
-      [0, 0, 1.3],
-      [-1.3, 0, 0],
-      [0, 0, -1.3],
-      [0, 1.6, 0],
-    ];
-    const edges = [
-      [0, 1], [0, 2], [0, 3], [0, 4],
-      [5, 1], [5, 2], [5, 3], [5, 4],
-      [1, 2], [2, 3], [3, 4], [4, 1],
-    ];
-
-    let angleY = 0;
-    let angleX = 0.25;
-    let tunnelPhase = 0;
-
-    const project = ([x, y, z], scale, cx, cy) => {
-      const cosY = Math.cos(angleY);
-      const sinY = Math.sin(angleY);
-      const cosX = Math.cos(angleX);
-      const sinX = Math.sin(angleX);
-
-      const x1 = x * cosY - z * sinY;
-      const z1 = z * cosY + x * sinY;
-      const y2 = y * cosX - z1 * sinX;
-      const z2 = z1 * cosX + y * sinX;
-
-      const fov = 4.2 / (4.2 + z2);
-      return [cx + x1 * scale * fov, cy + y2 * scale * fov];
-    };
-
-    const render = () => {
-      animationFrameId = requestAnimationFrame(render);
-      ctx.clearRect(0, 0, width, height);
-
-      mouseX += (targetX - mouseX) * 0.05;
-      mouseY += (targetY - mouseY) * 0.05;
-
-      const cx = width / 2 + mouseX * 0.4;
-      const cy = height / 2 + mouseY * 0.4;
-      const baseScale = Math.min(width, height) * 0.23;
-
-      // 1. Ambient Chromatic Glows
-      const gradCyan = ctx.createRadialGradient(cx - 120, cy - 80, 10, cx - 120, cy - 80, 340);
-      gradCyan.addColorStop(0, 'rgba(92, 225, 230, 0.14)');
-      gradCyan.addColorStop(1, 'rgba(3, 4, 7, 0)');
-      ctx.fillStyle = gradCyan;
-      ctx.fillRect(0, 0, width, height);
-
-      const gradMagenta = ctx.createRadialGradient(cx + 140, cy + 90, 10, cx + 140, cy + 90, 340);
-      gradMagenta.addColorStop(0, 'rgba(255, 77, 141, 0.12)');
-      gradMagenta.addColorStop(1, 'rgba(3, 4, 7, 0)');
-      ctx.fillStyle = gradMagenta;
-      ctx.fillRect(0, 0, width, height);
-
-      // 2. Recursive Chromatic Glass Tunnel Frames
-      tunnelPhase = (tunnelPhase + 0.004) % 1;
-      const colors = [
-        'rgba(92, 225, 230, 0.22)',
-        'rgba(255, 77, 141, 0.18)',
-        'rgba(255, 179, 71, 0.16)',
-      ];
-      for (let i = 0; i < 6; i++) {
-        const progress = (i + tunnelPhase) / 6;
-        const size = Math.pow(progress, 1.55) * Math.max(width, height) * 1.15;
-        const rot = progress * 0.45 - 0.2;
-
-        ctx.save();
-        ctx.translate(cx - mouseX * (1 - progress) * 0.5, cy - mouseY * (1 - progress) * 0.5);
-        ctx.rotate(rot);
-        ctx.strokeStyle = colors[i % colors.length];
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(-size / 2, -size / 2, size, size);
-        ctx.restore();
-      }
-
-      // 3. Central 3D Chromatic Octahedron Prism
-      angleY += 0.0055;
-      angleX = 0.28 + Math.sin(angleY * 0.5) * 0.12;
-
-      const projected = vertices.map((v) => project(v, baseScale, cx, cy));
-
-      // Draw RGB-split chromatic edges
-      const offsets = [
-        { dx: -2.2, dy: 0, color: 'rgba(255, 77, 141, 0.42)' },
-        { dx: 2.2, dy: 0, color: 'rgba(92, 225, 230, 0.52)' },
-        { dx: 0, dy: 0, color: 'rgba(255, 255, 255, 0.25)' },
-      ];
-
-      offsets.forEach(({ dx, dy, color }) => {
-        ctx.beginPath();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.3;
-        edges.forEach(([a, b]) => {
-          ctx.moveTo(projected[a][0] + dx, projected[a][1] + dy);
-          ctx.lineTo(projected[b][0] + dx, projected[b][1] + dy);
-        });
-        ctx.stroke();
-      });
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animationFrameId);
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full z-0 pointer-events-none" />;
-};
-
-/**
  * Team Member Avatar with graceful initial fallback
  */
 const TeamAvatar = ({ src, initials, gradientClass, textClass, alt }) => {
@@ -494,7 +343,7 @@ function HackedAppContent() {
       let current = 'home';
       sections.forEach((id) => {
         const el = document.getElementById(id);
-        if (el && window.scrollY >= el.offsetTop - (window.innerWidth >= 1280 ? 110 : 170)) {
+        if (el && window.scrollY >= el.offsetTop - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) - 10) {
           current = id;
         }
       });
@@ -783,124 +632,56 @@ function HackedAppContent() {
         </div>
       </header>
 
-      {/* =====================================================================
-          SECTION 1: HACKED 5.0 EVENT IDENTITY + THEME
-      ====================================================================== */}
-      <section
-        id="home"
-        className="relative min-h-screen flex flex-col items-center justify-center pt-44 xl:pt-32 pb-20 px-4 sm:px-8 overflow-hidden"
-      >
-        {/* Interactive Chromatic Prism & Mirror Tunnel */}
-        <ChromaticPrismCanvas />
-
-        {/* Teaser Video Background Overlay */}
+      {/* The teaser is the first visual layer; keep its full frame visible. */}
+      <section id="home" className="event-hero">
         <video
+          className="hero-video"
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-screen pointer-events-none z-0"
+          preload="auto"
+          aria-label="HACKED 5.0 Into the Unknown teaser"
         >
           <source src={ASSETS.teaserVideo} type="video/mp4" />
         </video>
+        <div className="hero-shade" aria-hidden="true" />
 
-        {/* Radial Vignette for Text Legibility */}
-        <div
-          className="absolute inset-0 z-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(circle at center, rgba(3,4,7,0.2) 0%, rgba(3,4,7,0.88) 78%, #030407 100%)',
-          }}
-        />
-
-        {/* Hero Foreground */}
-        <div className="relative z-10 max-w-5xl mx-auto text-center flex flex-col items-center">
-          {/* Dates TBD Status Pill */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#030407]/85 border border-[#5CE1E6]/35 backdrop-blur-md mb-8 shadow-[0_0_25px_rgba(92,225,230,0.15)]">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#5CE1E6] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#5CE1E6]" />
-            </span>
-            <span className="font-mono-code text-xs tracking-[0.2em] uppercase text-[#5CE1E6] font-semibold">
-              DATES: YET TO BE DECIDED • 24-HOUR NATIONAL HACKATHON
-            </span>
+        <div className="hero-content">
+          <p className="hero-presenter font-mono-code">SATA PRESENTS</p>
+          <HackedLogoMark className="hero-logo" />
+          <h1 className="hero-title">HACKED 5.0</h1>
+          <div className="hero-theme">
+            <span className="font-mono-code">THE THEME</span>
+            <p>INTO THE UNKNOWN</p>
           </div>
-
-          <p className="font-mono-code text-xs sm:text-sm tracking-[0.35em] uppercase text-slate-300 mb-5">
-            SATA PRESENTS
-          </p>
-          <HackedLogoMark className="hero-logo w-48 h-48 sm:w-64 sm:h-64 mb-6" />
-          <h1 className="hero-title font-bold text-white uppercase leading-none mb-7">
-            HACKED 5.0
-          </h1>
-          <div className="border-t border-white/20 pt-5 mb-7">
-            <p className="font-mono-code text-[10px] tracking-[0.3em] uppercase text-slate-400 mb-2">The theme</p>
-            <p className="font-cinzel text-lg sm:text-2xl tracking-[0.16em] text-[#5CE1E6]">
-              INTO THE UNKNOWN
-            </p>
-          </div>
-
-          <p className="max-w-2xl text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed font-light mb-10">
-            Step beyond familiar boundaries and build what nobody has seen yet. As the flagship 24-hour national open-innovation hackathon of{' '}
-            <span className="text-white font-medium">67th Milestone × Hero&apos;s Challenge</span>, Hacked 5.0 unites top engineers, designers, and builders across India.
-          </p>
-
-          {/* Hero CTA Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto">
-            <button
-              onClick={() => setIsNotifyOpen(true)}
-              className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-[#030407] font-bold text-xs sm:text-sm tracking-[0.16em] uppercase hover:bg-[#5CE1E6] transition-all shadow-[0_0_30px_rgba(255,255,255,0.3)] flex items-center justify-center gap-2.5"
-            >
-              <span>Get Notified When Dates Drop</span>
-              <Icons.ArrowRight className="w-4 h-4" />
+          <p className="hero-description">A 24-hour open-innovation hackathon at BML Munjal University.</p>
+          <p className="hero-status font-mono-code">DATES TO BE ANNOUNCED</p>
+          <div className="hero-actions">
+            <button onClick={() => setIsNotifyOpen(true)} className="hero-action hero-action-primary">
+              Get Notified <Icons.ArrowRight className="w-4 h-4" />
             </button>
-            <button
-              onClick={() => scrollToSection('sponsors')}
-              className="w-full sm:w-auto px-8 py-4 rounded-full chromatic-card text-white font-semibold text-xs sm:text-sm tracking-[0.16em] uppercase hover:text-[#5CE1E6] transition-all flex items-center justify-center gap-2"
-            >
-              <span>Partner With Us</span>
+            <button onClick={() => scrollToSection('sponsors')} className="hero-action hero-action-secondary">
+              Partner With Us
             </button>
-          </div>
-
-          {/* Prospectus Metrics Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 w-full mt-16">
-            <div className="chromatic-card rounded-2xl p-5 text-center">
-              <div className="font-cinzel text-2xl sm:text-4xl font-bold text-white chromatic-text">
-                24 HRS
-              </div>
-              <div className="font-mono-code text-[11px] tracking-widest uppercase text-[#5CE1E6] mt-1">
-                Non-Stop Build
-              </div>
-            </div>
-            <div className="chromatic-card rounded-2xl p-5 text-center">
-              <div className="font-cinzel text-2xl sm:text-4xl font-bold text-white chromatic-text">
-                350+
-              </div>
-              <div className="font-mono-code text-[11px] tracking-widest uppercase text-[#FFB347] mt-1">
-                National Hackers
-              </div>
-            </div>
-            <div className="chromatic-card rounded-2xl p-5 text-center">
-              <div className="font-cinzel text-2xl sm:text-4xl font-bold text-white chromatic-text">
-                100+
-              </div>
-              <div className="font-mono-code text-[11px] tracking-widest uppercase text-[#FF4D8D] mt-1">
-                Colleges & Unis
-              </div>
-            </div>
-            <div className="chromatic-card rounded-2xl p-5 text-center">
-              <div className="font-cinzel text-2xl sm:text-4xl font-bold text-white chromatic-text">
-                3,500+
-              </div>
-              <div className="font-mono-code text-[11px] tracking-widest uppercase text-emerald-400 mt-1">
-                67th Milestone Footfall
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      <div className="prism-divider" />
+      {/* Keep the full event metrics, without extending the opening screen. */}
+      <div className="event-metrics" aria-label="Event at a glance">
+        {[
+          ['24 HRS', 'Non-Stop Build'],
+          ['350+', 'National Hackers'],
+          ['100+', 'Colleges & Unis'],
+          ['3,500+', '67th Milestone Footfall'],
+        ].map(([value, label]) => (
+          <div key={label}>
+            <p className="event-metric-value">{value}</p>
+            <p className="font-mono-code">{label}</p>
+          </div>
+        ))}
+      </div>
 
       <section id="theme" className="py-20 sm:py-28 px-4 sm:px-8">
         <div className="max-w-6xl mx-auto">
@@ -1235,7 +1016,10 @@ function HackedAppContent() {
           </div>
 
           <article className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-8 sm:gap-12 border-y border-white/20 py-10 sm:py-14 mb-16">
-            <div>
+            <div className="min-w-0">
+              <a href="https://www.zetheta.com/" target="_blank" rel="noopener noreferrer" className="partner-logo" aria-label="Zetheta Algorithms official website">
+                <img src="/partners/zetheta.png" alt="ZeTheta — Add experience to knowledge" width="300" height="78" loading="lazy" />
+              </a>
               <p className="font-mono-code text-xs uppercase tracking-[0.2em] text-[#5CE1E6] mb-4">Knowledge Partner</p>
               <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight">Zetheta Algorithms</h3>
             </div>
@@ -1309,8 +1093,23 @@ function HackedAppContent() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-            {coreTeam.map((member) => (
-                <article key={member.name} className="team-card min-w-0 rounded-3xl border border-white/15 bg-[#0A0D14] p-6 sm:p-7 text-center flex flex-col items-center">
+            {coreTeam.map((member, index) => (
+                <article key={member.name} className="team-card">
+                  <div className="team-glass" aria-hidden="true">
+                    <LiquidGlassCluster
+                      background="#030407"
+                      shape="Torus"
+                      size={95}
+                      depth={48}
+                      speed={65}
+                      direction={index % 2 === 0 ? 'Clockwise' : 'Counterclockwise'}
+                      backdrop={{ type: 'Image', image: DUMMY_BACKDROP }}
+                      glass={{ tint: ['#5CE1E6', '#FF4D8D', '#FFB347'][index], chromatic: 85, frost: 35 }}
+                      orient={{ angleX: 35 + index * 20, angleY: index * 30, angleZ: 0, offsetX: 0, offsetY: 0 }}
+                      style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%', touchAction: 'pan-y' }}
+                    />
+                  </div>
+                  <div className="team-card-content">
                     <TeamAvatar
                       src={member.photo}
                       initials={member.initials}
@@ -1345,6 +1144,7 @@ function HackedAppContent() {
                         {member.email}
                       </a>
                     </div>
+                  </div>
                 </article>
             ))}
           </div>
