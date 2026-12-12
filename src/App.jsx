@@ -82,47 +82,10 @@ const ASSETS = {
   },
 };
 
-/**
- * Resolves whether each gallery image exists as `.JPG`, `.jpg`, `.png`, or `.webp`
- * so uppercase `.JPG` files from cameras/phones work out of the box.
- */
-function useResolvedGalleryItems(bases) {
-  const [items, setItems] = useState(() =>
-    bases.map((base) => ({ image: `${base}.JPG`, offsetY: 0 }))
-  );
-
-  useEffect(() => {
-    let active = true;
-    const exts = ['.JPG', '.jpg', '.png', '.webp'];
-
-    const probeOne = (base) =>
-      new Promise((resolve) => {
-        let idx = 0;
-        const tryNext = () => {
-          if (idx >= exts.length) {
-            resolve({ image: `${base}.JPG`, offsetY: 0 });
-            return;
-          }
-          const candidate = `${base}${exts[idx++]}`;
-          const img = new Image();
-          img.onload = () => resolve({ image: candidate, offsetY: 0 });
-          img.onerror = tryNext;
-          img.src = candidate;
-        };
-        tryNext();
-      });
-
-    Promise.all(bases.map(probeOne)).then((resolved) => {
-      if (active) setItems(resolved);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [bases]);
-
-  return items;
-}
+const GALLERY_ITEMS = ASSETS.galleryBases.map((base) => ({
+  image: `${base}.jpg`,
+  offsetY: 0,
+}));
 
 /**
  * Self-contained crisp inline SVG icons (zero external icon package required)
@@ -515,7 +478,22 @@ function HackedAppContent() {
     return () => io.disconnect();
   }, []);
 
-  const galleryItems = useResolvedGalleryItems(ASSETS.galleryBases);
+  // Preload optimized gallery images on idle so the carousel appears instantly on scroll
+  useEffect(() => {
+    const preload = () => {
+      GALLERY_ITEMS.forEach(({ image }) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = image;
+      });
+    };
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(preload, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = setTimeout(preload, 400);
+    return () => clearTimeout(t);
+  }, []);
 
   // Dynamically match the lens width & card dimensions to viewport size (mobile, tablet, desktop)
   useEffect(() => {
@@ -1303,9 +1281,9 @@ function HackedAppContent() {
           onMouseLeave={() => setIsCursorOnGallery(false)}
           className="w-full h-[290px] sm:h-[380px] md:h-[440px] relative border-y border-white/10 bg-[#030407] touch-pan-y"
         >
-          <ViewportMount>
+          <ViewportMount rootMargin="900px 0px">
             <LiquidGlassCarousel
-              items={galleryItems}
+              items={GALLERY_ITEMS}
               background="#030407"
               sizeMode="same"
               gap={12}
