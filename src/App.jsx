@@ -10,6 +10,17 @@ import TransparentGlassCube from './components/originkit/ui/transparent-glass-cu
 import AmyChatbot from './components/AmyChatbot';
 import LiquidGlassCluster from './components/originkit/ui/glass-icon';
 import PreListingModal from './components/PreListingModal';
+import ProfileDropdown from './components/kokonutui/profile-dropdown';
+import {
+  Home as HomeIcon,
+  Sparkles,
+  Image as ImageIcon,
+  Clock as ClockIcon,
+  Trophy,
+  Handshake,
+  Users,
+  Mail as MailIcon,
+} from 'lucide-react';
 
 /**
  * ============================================================================
@@ -399,7 +410,6 @@ const ViewportVideo = ({ src, className, preload = 'metadata', ...rest }) => {
 
 function HackedAppContent() {
   const [activeNav, setActiveNav] = useState('home');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scheduleFilter, setScheduleFilter] = useState('all');
   const [isNotifyOpen, setIsNotifyOpen] = useState(false);
   const [isCursorOnGallery, setIsCursorOnGallery] = useState(false);
@@ -539,22 +549,11 @@ function HackedAppContent() {
 
   const scrollToSection = (id) => {
     setActiveNav(id);
-    setIsMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
-
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setIsMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
 
   const scheduleItems = [
     // DAY 01 (LAUNCH)
@@ -853,7 +852,7 @@ function HackedAppContent() {
       {/* =====================================================================
           HEADER: CLEAN DUAL-PILL PARTNER LOGOS + BURGER MENU
       ====================================================================== */}
-      <header className="fixed top-0 left-0 right-0 z-50 pt-4 sm:pt-5 pointer-events-none">
+      <header className="fixed top-0 left-0 right-0 z-[60] pt-4 sm:pt-5 pointer-events-none">
         <div className="relative w-full flex items-center justify-between gap-3">
           {/* Left Pill: 67th Milestone × Hero's Challenge (Single Combined Logo) */}
           <button
@@ -908,160 +907,150 @@ function HackedAppContent() {
 
             <span className="hidden sm:block w-px h-7 bg-white/20 shrink-0" aria-hidden="true" />
 
-            {/* Burger Menu Toggle */}
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen((prev) => !prev)}
-              aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={isMenuOpen}
-              className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-[#5CE1E6]/20 border border-white/15 hover:border-[#5CE1E6]/60 flex flex-col items-center justify-center gap-1.5 transition-all"
-            >
-              <span
-                className={`block w-4 h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  isMenuOpen ? 'translate-y-2 rotate-45 bg-[#5CE1E6]' : ''
-                }`}
-              />
-              <span
-                className={`block w-4 h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  isMenuOpen ? 'opacity-0' : ''
-                }`}
-              />
-              <span
-                className={`block w-4 h-0.5 bg-white rounded-full transition-all duration-300 ${
-                  isMenuOpen ? '-translate-y-2 -rotate-45 bg-[#5CE1E6]' : ''
-                }`}
-              />
-            </button>
+            {/* KokonutUI Morphing Burger Menu */}
+            <ProfileDropdown
+              triggerVariant="burger"
+              showControls={false}
+              showSignOut={false}
+              switchLabel="Organizers & Contacts"
+              addLabel="Join Priority Waitlist"
+              defaultStatus="online"
+              accounts={[
+                {
+                  id: 'hacked5',
+                  name: 'HACKED 5.0',
+                  email: 'Into the Unknown • BMU',
+                  initials: 'H5',
+                  plan: 'LIVE',
+                },
+                {
+                  id: 'devansh',
+                  name: 'Devansh Malik',
+                  email: 'President • +91 9416102626',
+                  initials: 'DM',
+                },
+                {
+                  id: 'janya',
+                  name: 'Janya Sharma',
+                  email: 'Vice-President • +91 9695330044',
+                  initials: 'JS',
+                },
+                {
+                  id: 'rishita',
+                  name: 'Rishita Roy',
+                  email: 'Sponsorship Lead • +91 7004387049',
+                  initials: 'RR',
+                },
+                {
+                  id: 'vedansh',
+                  name: 'Vedansh Mer',
+                  email: 'Sponsorship POC • +91 9557687953',
+                  initials: 'VM',
+                },
+              ]}
+              onAccountChange={(acc) => {
+                if (acc.id !== 'hacked5') {
+                  scrollToSection('contact');
+                }
+              }}
+              onAddAccount={() => setIsNotifyOpen(true)}
+              items={[
+                {
+                  label: 'Home',
+                  value: '01',
+                  icon: <HomeIcon className="size-4" />,
+                  active: activeNav === 'home',
+                  onSelect: () => scrollToSection('home'),
+                },
+                {
+                  label: 'Theme',
+                  value: '02',
+                  icon: <Sparkles className="size-4" />,
+                  active: activeNav === 'theme',
+                  onSelect: () => scrollToSection('theme'),
+                },
+                {
+                  label: 'Gallery',
+                  value: '03',
+                  icon: <ImageIcon className="size-4" />,
+                  active: activeNav === 'gallery',
+                  onSelect: () => scrollToSection('gallery'),
+                },
+                {
+                  label: 'Schedule',
+                  value: '04',
+                  icon: <ClockIcon className="size-4" />,
+                  active: activeNav === 'schedule',
+                  onSelect: () => scrollToSection('schedule'),
+                },
+                {
+                  label: 'Prizes',
+                  value: '05',
+                  icon: <Trophy className="size-4" />,
+                  active: activeNav === 'prizes',
+                  onSelect: () => scrollToSection('prizes'),
+                },
+                {
+                  label: 'Sponsors',
+                  value: '06',
+                  icon: <Handshake className="size-4" />,
+                  active: activeNav === 'sponsors',
+                  onSelect: () => scrollToSection('sponsors'),
+                },
+                {
+                  label: 'Teams',
+                  value: '07',
+                  icon: <Users className="size-4" />,
+                  active: activeNav === 'teams',
+                  onSelect: () => scrollToSection('teams'),
+                },
+                {
+                  label: 'Contact',
+                  value: '08',
+                  icon: <MailIcon className="size-4" />,
+                  active: activeNav === 'contact',
+                  onSelect: () => scrollToSection('contact'),
+                },
+              ]}
+              footerSlot={(close) => (
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      close();
+                      setIsNotifyOpen(true);
+                    }}
+                    className="w-full py-2 px-3.5 rounded-full bg-white text-[#030407] font-bold text-[11px] tracking-[0.16em] uppercase hover:bg-slate-200 transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <span>Notify Dates</span>
+                    <Icons.ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={ASSETS.socials.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-1.5 rounded-full bg-white/[0.06] border border-white/12 hover:border-white/35 text-white text-[10px] font-mono-code uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
+                    >
+                      <Icons.Instagram className="w-3.5 h-3.5 text-white" />
+                      <span>Instagram</span>
+                    </a>
+                    <a
+                      href={ASSETS.socials.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-1.5 rounded-full bg-white/[0.06] border border-white/12 hover:border-white/35 text-white text-[10px] font-mono-code uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all"
+                    >
+                      <Icons.Linkedin className="w-3.5 h-3.5 text-white" />
+                      <span>LinkedIn</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+            />
           </div>
         </div>
       </header>
-
-      {/* Burger Menu Drawer & Backdrop */}
-      {isMenuOpen && (
-        <>
-          <div
-            onClick={() => setIsMenuOpen(false)}
-            className="fixed inset-0 z-[55] bg-[#030407]/55 backdrop-blur-sm transition-opacity"
-            aria-hidden="true"
-          />
-          <nav
-            aria-label="Primary Navigation"
-            style={{ animation: 'menuDropIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
-            className="fixed top-[78px] sm:top-[88px] right-4 sm:right-6 z-[60] w-[300px] sm:w-[340px] max-w-[calc(100vw-2rem)] rounded-3xl overflow-hidden bg-gradient-to-b from-[#0E1424]/94 via-[#090D18]/96 to-[#05070E]/98 backdrop-blur-2xl border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.9),0_0_35px_rgba(92,225,230,0.16),inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col"
-          >
-            {/* Top Prismatic Hairline Accent */}
-            <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#5CE1E6] to-transparent opacity-80 shrink-0" />
-
-            <div className="p-4 sm:p-5 flex flex-col gap-3.5">
-              {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
-                <span className="font-mono-code text-[10px] tracking-[0.26em] uppercase text-[#5CE1E6] flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#5CE1E6] animate-pulse" />
-                  NAVIGATION
-                </span>
-                <span className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-500">
-                  HACKED 5.0
-                </span>
-              </div>
-
-              {/* Mobile-only BMU & SATA Logos inside drawer */}
-              <div className="flex sm:hidden items-center justify-center gap-4 pb-2.5 border-b border-white/10">
-                <NavbarLogo
-                  slug="bmu"
-                  alt="BML Munjal University"
-                  fallbackTitle="BML MUNJAL"
-                  fallbackSub="UNIVERSITY"
-                  className="h-7"
-                />
-                <span className="w-px h-6 bg-white/20" aria-hidden="true" />
-                <NavbarLogo
-                  slug="sata"
-                  alt="SATA"
-                  fallbackTitle="SATA"
-                  className="h-7"
-                />
-              </div>
-
-              {/* Compact 2-Column Editorial Nav Grid (Zero Scrollbar, Zero Overlap) */}
-              <div className="grid grid-cols-2 gap-1.5">
-                {[
-                  { id: 'home', num: '01', label: 'HOME' },
-                  { id: 'theme', num: '02', label: 'THEME' },
-                  { id: 'gallery', num: '03', label: 'GALLERY' },
-                  { id: 'schedule', num: '04', label: 'SCHEDULE' },
-                  { id: 'prizes', num: '05', label: 'PRIZES' },
-                  { id: 'sponsors', num: '06', label: 'SPONSORS' },
-                  { id: 'teams', num: '07', label: 'TEAMS' },
-                  { id: 'contact', num: '08', label: 'CONTACT' },
-                ].map((item) => {
-                  const isActive = activeNav === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => scrollToSection(item.id)}
-                      className={`group w-full text-left px-3 py-2 rounded-xl transition-all duration-200 flex items-center justify-between border ${
-                        isActive
-                          ? 'bg-gradient-to-r from-[#5CE1E6]/18 via-[#5CE1E6]/8 to-transparent border-[#5CE1E6]/45 text-white shadow-[inset_0_1px_0_rgba(92,225,230,0.25)]'
-                          : 'border-white/[0.06] bg-white/[0.02] text-slate-300 hover:bg-white/[0.07] hover:border-white/15 hover:text-white'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className={`font-mono-code text-[9.5px] tracking-wider shrink-0 transition-colors ${
-                            isActive ? 'text-[#5CE1E6]' : 'text-slate-500 group-hover:text-[#5CE1E6]'
-                          }`}
-                        >
-                          {item.num}
-                        </span>
-                        <span className="font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase truncate">
-                          {item.label}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Drawer Footer CTA & White Social Pills */}
-              <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    setIsNotifyOpen(true);
-                  }}
-                  className="w-full py-2.5 px-4 rounded-full bg-white text-[#030407] font-bold text-xs tracking-[0.18em] uppercase hover:bg-[#5CE1E6] transition-all shadow-[0_0_24px_rgba(92,225,230,0.3)] flex items-center justify-center gap-2"
-                >
-                  <span>Notify Dates</span>
-                  <Icons.ArrowRight className="w-3.5 h-3.5" />
-                </button>
-
-                <div className="flex items-center justify-center gap-2">
-                  <a
-                    href={ASSETS.socials.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 py-2 rounded-full bg-white/[0.06] border border-white/12 hover:border-[#5CE1E6]/50 text-white text-[10px] font-mono-code uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Icons.Instagram className="w-3.5 h-3.5 text-white" />
-                    <span>Instagram</span>
-                  </a>
-                  <a
-                    href={ASSETS.socials.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 py-2 rounded-full bg-white/[0.06] border border-white/12 hover:border-[#5CE1E6]/50 text-white text-[10px] font-mono-code uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all"
-                  >
-                    <Icons.Linkedin className="w-3.5 h-3.5 text-white" />
-                    <span>LinkedIn</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </nav>
-        </>
-      )}
 
       {/* Keep the teaser behind the original hero content and overlay. */}
       <section id="home" className="event-hero">
