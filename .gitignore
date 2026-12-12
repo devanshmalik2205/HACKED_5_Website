@@ -24,5 +24,10 @@ dist-ssr
 *.sw?
 .originkit/
 
-
+# Environment variables
 .env
+.env.*
+!.env.example
+# Environment variables
+.env.*
+!.env.example
