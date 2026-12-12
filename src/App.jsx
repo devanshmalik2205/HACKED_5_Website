@@ -76,7 +76,7 @@ const ASSETS = {
   },
   socials: {
     instagram: 'https://www.instagram.com/hacked_bmu/',
-    linkedin: 'https://www.linkedin.com/company/hacked-bmu/',
+    linkedin: 'https://www.linkedin.com/company/hacked-67thmilestone/posts/?viewAsMember=true',
     email: 'hacked@bmu.edu.in',
   },
 };
@@ -287,34 +287,258 @@ const BrandLogoCard = ({ name, slug }) => {
   );
 };
 
+const NavbarLogo = ({ slug, alt, fallbackTitle, fallbackSub, className = 'h-7 sm:h-9' }) => {
+  const [extIdx, setExtIdx] = useState(0);
+  const hasLogo = extIdx < BRAND_LOGO_EXTS.length;
+
+  if (hasLogo) {
+    return (
+      <img
+        src={`/navbar-logos/${slug}.${BRAND_LOGO_EXTS[extIdx]}`}
+        alt={alt}
+        onError={() => setExtIdx((i) => i + 1)}
+        className={`${className} w-auto object-contain select-none`}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col leading-tight select-none">
+      <span className="font-cinzel text-[11px] sm:text-xs font-bold tracking-[0.14em] text-white uppercase whitespace-nowrap">
+        {fallbackTitle}
+      </span>
+      {fallbackSub && (
+        <span className="font-mono-code text-[8px] sm:text-[9px] tracking-[0.18em] text-slate-400 uppercase whitespace-nowrap">
+          {fallbackSub}
+        </span>
+      )}
+    </div>
+  );
+};
+
+const THEME_GIF_EXTS = ['gif', 'webp', 'png', 'jpg'];
+
+const ThemeGifSlot = ({ slug, alt, label, accent = '#5CE1E6', className = '' }) => {
+  const [extIdx, setExtIdx] = useState(0);
+  const hasMedia = extIdx < THEME_GIF_EXTS.length;
+
+  return (
+    <div
+      className={`relative w-full rounded-2xl overflow-hidden border border-white/15 bg-[#080B14]/80 group ${
+        hasMedia ? '' : 'min-h-[240px]'
+      } ${className}`}
+    >
+      {hasMedia ? (
+        <img
+          src={`/theme-gifs/${slug}.${THEME_GIF_EXTS[extIdx]}`}
+          alt={alt}
+          loading="lazy"
+          onError={() => setExtIdx((i) => i + 1)}
+          className="w-full h-auto block"
+        />
+      ) : (
+        <div className="w-full min-h-[240px] flex flex-col items-center justify-center p-5 text-center relative overflow-hidden">
+          <div
+            className="absolute inset-0 opacity-20"
+            style={{
+              background: `radial-gradient(circle at 30% 30%, ${accent}, transparent 65%), radial-gradient(circle at 75% 75%, #FF4D8D, transparent 65%)`,
+            }}
+          />
+          <span
+            className="relative z-10 px-3 py-1 rounded-full border font-mono-code text-[10px] tracking-[0.2em] uppercase mb-2"
+            style={{ borderColor: `${accent}55`, color: accent, background: `${accent}14` }}
+          >
+            GIF SLOT • {label}
+          </span>
+          <span className="relative z-10 font-mono-code text-[11px] text-slate-400">
+            public/theme-gifs/{slug}.gif
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Mounts heavy WebGL shaders only while near the viewport so Chrome/Edge never
+ * hits the active WebGL context limit or wastes GPU frames off-screen.
+ */
+const ViewportMount = ({ children, rootMargin = '220px 0px', className = 'w-full h-full' }) => {
+  const ref = useRef(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setMounted(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[entries.length - 1]?.isIntersecting ?? false;
+        setMounted(visible);
+      },
+      { rootMargin }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [rootMargin]);
+
+  return (
+    <div ref={ref} className={className}>
+      {mounted ? children : null}
+    </div>
+  );
+};
+
+/**
+ * Plays background video only while near/in the viewport and pauses it when
+ * scrolled away so multiple videos never compete for hardware decode.
+ */
+const ViewportVideo = ({ src, className, preload = 'metadata', ...rest }) => {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[entries.length - 1]?.isIntersecting ?? false;
+        if (visible) {
+          const p = v.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else {
+          v.pause();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={videoRef}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload={preload}
+      className={className}
+      {...rest}
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+  );
+};
+
 function HackedAppContent() {
   const [activeNav, setActiveNav] = useState('home');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scheduleFilter, setScheduleFilter] = useState('all');
   const [isNotifyOpen, setIsNotifyOpen] = useState(false);
   const [notifySubmitted, setNotifySubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '' });
   const [isCursorOnGallery, setIsCursorOnGallery] = useState(false);
   const [galleryLensWidth, setGalleryLensWidth] = useState(1.65);
+  const [galleryCardSize, setGalleryCardSize] = useState({ width: 400, height: 300 });
+  const [isLogoDocked, setIsLogoDocked] = useState(false);
+  const [isFooterSocialsVisible, setIsFooterSocialsVisible] = useState(false);
   const galleryContainerRef = useRef(null);
+  const heroLogoRef = useRef(null);
+  const footerSocialsRef = useRef(null);
 
-  const GALLERY_CARD_HEIGHT = 300;
+  // Unified, rAF-throttled passive scroll handler for Logo Dock, Footer Socials & Scroll Spy
+  useEffect(() => {
+    const sections = ['home', 'theme', 'gallery', 'schedule', 'prizes', 'sponsors', 'teams', 'contact'];
+    let rafId = 0;
+
+    const runScrollChecks = () => {
+      rafId = 0;
+
+      const heroEl = heroLogoRef.current;
+      if (heroEl) {
+        setIsLogoDocked(heroEl.getBoundingClientRect().bottom <= 120);
+      }
+
+      const footerEl = footerSocialsRef.current;
+      if (footerEl) {
+        setIsFooterSocialsVisible(footerEl.getBoundingClientRect().top <= window.innerHeight - 40);
+      }
+
+      const offset = window.innerWidth >= 1280 ? 110 : 170;
+      const scrollPos = window.scrollY + offset;
+      let current = 'home';
+      for (let i = 0; i < sections.length; i++) {
+        const el = document.getElementById(sections[i]);
+        if (el && scrollPos >= el.offsetTop) {
+          current = sections[i];
+        }
+      }
+      setActiveNav(current);
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) rafId = requestAnimationFrame(runScrollChecks);
+    };
+
+    runScrollChecks();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
+  // Scroll-reveal animation observer for [data-reveal] elements
+  useEffect(() => {
+    const nodes = document.querySelectorAll('[data-reveal]');
+    if (!nodes.length) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      nodes.forEach((n) => n.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+
   const galleryItems = useResolvedGalleryItems(ASSETS.galleryBases);
 
-  // Dynamically match the lens width to the gallery's aspect ratio so the liquid-glass
-  // refraction always sits on the left and right edges instead of cutting through the middle
+  // Dynamically match the lens width & card dimensions to viewport size (mobile, tablet, desktop)
   useEffect(() => {
     const el = galleryContainerRef.current;
     if (!el) return;
 
-    const updateLensWidth = () => {
+    const updateGalleryLayout = () => {
       const w = el.clientWidth || window.innerWidth;
-      const h = Math.max(1, el.clientHeight || 420);
+      const h = Math.max(1, el.clientHeight || 380);
       const aspect = w / h;
       setGalleryLensWidth(Math.min(3, Math.max(0.65, aspect * 0.53)));
+      if (w < 640) {
+        setGalleryCardSize({ width: Math.min(270, Math.round(w * 0.76)), height: 210 });
+      } else if (w < 1024) {
+        setGalleryCardSize({ width: 340, height: 260 });
+      } else {
+        setGalleryCardSize({ width: 400, height: 300 });
+      }
     };
 
-    updateLensWidth();
-    const ro = new ResizeObserver(updateLensWidth);
+    updateGalleryLayout();
+    const ro = new ResizeObserver(updateGalleryLayout);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -323,7 +547,7 @@ function HackedAppContent() {
   const handleGalleryMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const relY = e.clientY - rect.top;
-    const isOverImages = Math.abs(relY - rect.height / 2) <= GALLERY_CARD_HEIGHT / 2;
+    const isOverImages = Math.abs(relY - rect.height / 2) <= galleryCardSize.height / 2;
     setIsCursorOnGallery((prev) => (prev === isOverImages ? prev : isOverImages));
   };
 
@@ -336,30 +560,22 @@ function HackedAppContent() {
     document.head.appendChild(link);
   }, []);
 
-  // Scroll Spy to highlight active Pill Navigation tab
-  useEffect(() => {
-    const sections = ['home', 'theme', 'gallery', 'schedule', 'prizes', 'sponsors', 'teams'];
-    const handleScroll = () => {
-      let current = 'home';
-      sections.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && window.scrollY >= el.offsetTop - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) - 10) {
-          current = id;
-        }
-      });
-      setActiveNav(current);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const scrollToSection = (id) => {
     setActiveNav(id);
+    setIsMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleNotifySubmit = (e) => {
     e.preventDefault();
@@ -372,50 +588,126 @@ function HackedAppContent() {
   };
 
   const scheduleItems = [
+    // DAY 01 (LAUNCH)
     {
       day: 'day1',
-      time: 'T - 02:00 HRS',
-      badgeColor: 'text-[#5CE1E6] bg-[#5CE1E6]/10 border-[#5CE1E6]/30',
-      title: 'Check-In & Onboarding',
-      desc: 'Team verification, hacker kits distribution, and workspace setup at BMU Campus.',
-      tag: 'Day 01 • TBD',
-      tagColor: 'text-slate-400',
+      time: 'PRE-HACK (-3H)',
+      accent: 'text-[#5CE1E6]',
+      title: 'Check-In',
+      desc: 'Team verification, onboarding, hacker kits distribution, and workspace setup at BMU Campus.',
     },
     {
       day: 'day1',
-      time: '00:00 HRS',
-      badgeColor: 'text-[#FF4D8D] bg-[#FF4D8D]/10 border-[#FF4D8D]/30',
-      title: 'Opening Ceremony & Hacking Begins',
-      desc: 'Keynote address, sponsor reveals, and official countdown into the unknown.',
-      tag: 'Day 01 • TBD',
-      tagColor: 'text-[#FF4D8D]',
+      time: 'PRE-HACK (-1H)',
+      accent: 'text-[#FF4D8D]',
+      title: 'Inaugural Session',
+      desc: 'Opening keynote, sponsor reveals, rules briefing, and official kick-off into the unknown.',
     },
     {
       day: 'day1',
-      time: '08:00 HRS',
-      badgeColor: 'text-[#FFB347] bg-[#FFB347]/10 border-[#FFB347]/30',
-      title: 'Mentorship Checkpoint & Midnight Fuel',
-      desc: 'First technical evaluation with industry mentors + late-night energy boosters & mini-games.',
-      tag: 'Night • TBD',
-      tagColor: 'text-slate-400',
+      time: 'HOUR 00 – 01.5',
+      accent: 'text-[#5CE1E6]',
+      title: 'Hacking Starts',
+      desc: 'Official 24-hour countdown begins — ideation, architecture planning, and initial build.',
+    },
+    {
+      day: 'day1',
+      time: 'HOUR 01.5 – 02',
+      accent: 'text-[#FFB347]',
+      title: 'Lunch Break',
+      desc: 'Refuel and connect with fellow builders across campuses.',
+    },
+    {
+      day: 'day1',
+      time: 'HOUR 02 – 05',
+      accent: 'text-[#5CE1E6]',
+      title: 'Hacking Continues',
+      desc: 'Afternoon build sprint focused on core features, APIs, and hardware prototyping.',
+    },
+    {
+      day: 'day1',
+      time: 'HOUR 05 – 07',
+      accent: 'text-[#FF4D8D]',
+      title: 'Mentoring Session',
+      desc: '1-on-1 architecture reviews and technical guidance from industry mentors & founders.',
+    },
+    {
+      day: 'day1',
+      time: 'HOUR 07 – 10',
+      accent: 'text-purple-300',
+      title: 'Dinner Break & Star Night',
+      desc: 'Evening dinner followed by the live pro-night energy of 67th Milestone × Hero’s Challenge.',
+    },
+    {
+      day: 'day1',
+      time: 'HOUR 10 – 12',
+      accent: 'text-[#5CE1E6]',
+      title: 'Late-Night Hacking',
+      desc: 'Pushing past the midpoint with deep engineering and feature integration.',
+    },
+    // DAY 02 (FINALE)
+    {
+      day: 'day2',
+      time: 'HOUR 12 – 14.5',
+      accent: 'text-[#FFB347]',
+      title: 'Overnight Hacking & Midnight Snacks',
+      desc: 'Overnight coding push fueled by midnight snacks, coffee, and energy boosters.',
     },
     {
       day: 'day2',
-      time: '18:00 HRS',
-      badgeColor: 'text-[#5CE1E6] bg-[#5CE1E6]/10 border-[#5CE1E6]/30',
-      title: 'Pre-Final Judging & Prototype Freeze',
-      desc: 'Code freeze at 24:00 mark, repository submissions, and top finalist shortlisting.',
-      tag: 'Day 02 • TBD',
-      tagColor: 'text-slate-400',
+      time: 'HOUR 14.5 – 20',
+      accent: 'text-[#FF4D8D]',
+      title: 'Final Hacking Sprint',
+      desc: 'Final build stretch — feature freeze, debugging, and live deployment polish.',
     },
     {
       day: 'day2',
-      time: 'FINALE',
-      badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-400/30',
-      title: 'Grand Stage Demos & Award Ceremony',
-      desc: 'Live pitches before the grand jury followed by winner announcements & closing celebration.',
-      tag: 'Day 02 • TBD',
-      tagColor: 'text-emerald-400',
+      time: 'HOUR 20 – 21',
+      accent: 'text-[#FFB347]',
+      title: 'Morning Snacks',
+      desc: 'Morning refreshments and recharge ahead of final presentation prep.',
+    },
+    {
+      day: 'day2',
+      time: 'HOUR 21 – 23',
+      accent: 'text-[#5CE1E6]',
+      title: 'Idea PPT Preparation',
+      desc: 'Finalize pitch deck, repository submission, and live prototype demo rehearsal.',
+    },
+    {
+      day: 'day2',
+      time: 'HOUR 23 – 24.5',
+      accent: 'text-[#FF4D8D]',
+      title: 'Judging Phase 1',
+      desc: 'Prototype-first technical evaluation and top finalist shortlisting.',
+    },
+    {
+      day: 'day2',
+      time: 'HOUR 24.5 – 25',
+      accent: 'text-[#FFB347]',
+      title: 'High Tea',
+      desc: 'Short refreshment break ahead of the grand finale pitches.',
+    },
+    {
+      day: 'day2',
+      time: 'HOUR 25 – 26',
+      accent: 'text-emerald-400',
+      title: 'Judging Phase 2',
+      desc: 'Live finalist demos and Q&A before the grand industry jury panel.',
+    },
+    {
+      day: 'day2',
+      time: 'HOUR 26 – 28',
+      accent: 'text-emerald-400',
+      title: 'Lunch Break & Closing Ceremony',
+      desc: 'Post-demo lunch, winner announcements, prize & bounty distribution, and celebration.',
+    },
+    {
+      day: 'day2',
+      time: 'HOUR 29.5',
+      accent: 'text-slate-300',
+      title: 'Checkout & Departure',
+      desc: 'Campus checkout, wrap-up photos, and safe departure.',
     },
   ];
 
@@ -485,7 +777,7 @@ function HackedAppContent() {
     <div className="min-h-screen bg-[#030407] text-slate-50 font-sans antialiased selection:bg-[#5CE1E6] selection:text-[#030407] overflow-x-hidden">
       {/* Custom Theme Styles for Chromatic Aberration & Pill Navigation */}
       <style>{`
-        .font-cinzel { font-family: 'Cinzel', serif; }
+        .font-cinzel { font-family: 'Times New Roman', Times, serif; }
         .font-mono-code { font-family: 'JetBrains Mono', monospace; }
         
         .chromatic-text {
@@ -496,20 +788,23 @@ function HackedAppContent() {
         }
 
         .chromatic-card {
-          background: rgba(12, 16, 24, 0.68);
-          backdrop-filter: blur(18px);
-          -webkit-backdrop-filter: blur(18px);
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          background: linear-gradient(145deg, rgba(16, 22, 36, 0.7), rgba(8, 11, 20, 0.8));
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid rgba(255, 255, 255, 0.13);
+          box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+          contain: layout style paint;
+          transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
         .chromatic-card:hover {
-          border-color: rgba(92, 225, 230, 0.45);
+          border-color: rgba(92, 225, 230, 0.5);
+          transform: translateY(-3px);
           box-shadow: 
-            -2px 0 15px rgba(255, 77, 141, 0.15),
-            2px 0 15px rgba(92, 225, 230, 0.2),
-            0 20px 50px rgba(0, 0, 0, 0.85);
+            -2px 0 18px rgba(255, 77, 141, 0.16),
+            2px 0 18px rgba(92, 225, 230, 0.22),
+            0 22px 50px rgba(0, 0, 0, 0.82),
+            inset 0 1px 0 rgba(255, 255, 255, 0.24);
         }
 
         .nav-dock {
@@ -547,6 +842,7 @@ function HackedAppContent() {
           opacity: 0.03;
           background-image: radial-gradient(#ffffff 1px, transparent 0);
           background-size: 24px 24px;
+          transform: translateZ(0);
         }
       `}</style>
 
@@ -554,114 +850,280 @@ function HackedAppContent() {
       <div className="film-grain" />
 
       {/* =====================================================================
-          HEADER: ISOMETRIC H LOGO + PILL NAVIGATION BAR
+          FIXED LEFT SOCIALS SIDEBAR (Glassy Left Pill — Docks into Footer)
       ====================================================================== */}
-      <header className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 pt-4 pb-2 pointer-events-none">
-        <div className="max-w-7xl mx-auto flex flex-col xl:flex-row items-center justify-between gap-3">
-          {/* Left: Brand Identity */}
+      <aside
+        aria-label="Social Links"
+        className={`fixed left-0 top-1/2 -translate-y-1/2 z-40 hidden sm:flex flex-col items-center gap-3.5 rounded-r-3xl pl-3.5 pr-4 py-4 bg-[#0A0C12]/92 backdrop-blur-xl border-y border-r border-white/15 hover:border-[#5CE1E6]/45 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          isFooterSocialsVisible
+            ? 'opacity-0 translate-y-24 scale-75 pointer-events-none'
+            : 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+        }`}
+      >
+        <a
+          href={ASSETS.socials.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Hacked 5.0 LinkedIn"
+          className="p-2 rounded-xl text-white hover:bg-white/[0.08] hover:scale-110 transition-all"
+        >
+          <Icons.Linkedin className="w-5 h-5" />
+        </a>
+        <span className="w-5 h-px bg-white/15" aria-hidden="true" />
+        <a
+          href={ASSETS.socials.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Hacked 5.0 Instagram"
+          className="p-2 rounded-xl text-white hover:bg-white/[0.08] hover:scale-110 transition-all"
+        >
+          <Icons.Instagram className="w-5 h-5" />
+        </a>
+      </aside>
+
+      {/* =====================================================================
+          HEADER: CLEAN DUAL-PILL PARTNER LOGOS + BURGER MENU
+      ====================================================================== */}
+      <header className="fixed top-0 left-0 right-0 z-50 pt-4 sm:pt-5 pointer-events-none">
+        <div className="relative w-full flex items-center justify-between gap-3">
+          {/* Left Pill: 67th Milestone × Hero's Challenge (Single Combined Logo) */}
           <button
+            type="button"
             onClick={() => scrollToSection('home')}
-            className="pointer-events-auto flex items-center gap-3 bg-[#030407]/85 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-full hover:border-[#5CE1E6]/50 transition-all group text-left"
+            aria-label="Hacked 5.0 Home"
+            className="pointer-events-auto flex items-center rounded-r-full pl-3 sm:pl-7 pr-4 sm:pr-8 py-2 sm:py-3 bg-[#0A0C12]/92 backdrop-blur-xl border-y border-r border-white/15 hover:border-[#5CE1E6]/45 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
           >
-            <div className="relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-black border border-[#5CE1E6]/35">
-              <HackedLogoMark className="w-8 h-8" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-cinzel font-bold tracking-[0.2em] text-xs sm:text-sm text-white group-hover:text-[#5CE1E6] transition-colors">
-                HACKED 5.0
-              </span>
-              <span className="font-mono-code text-[9px] tracking-widest text-slate-400 uppercase">
-                BMU × 67th Milestone
-              </span>
-            </div>
+            <NavbarLogo
+              slug="67th-milestone"
+              alt="67th Milestone & Hero's Challenge"
+              fallbackTitle="67TH MILESTONE"
+              fallbackSub="HERO'S CHALLENGE"
+              className="h-7 sm:h-11"
+            />
           </button>
 
-          {/* Center: Pill Navigation Bar */}
-          <nav
-            aria-label="Primary Navigation"
-            className="pointer-events-auto nav-dock rounded-full p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto max-w-full"
+          {/* Center Pill: Docked HACKED 5.0 Logo (Slides in when Hero Logo scrolls out) */}
+          <button
+            type="button"
+            onClick={() => scrollToSection('home')}
+            aria-label="Back to top — Hacked 5.0"
+            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 rounded-full px-2.5 sm:px-6 py-1.5 sm:py-2.5 bg-[#0A0C12]/92 backdrop-blur-xl border border-white/15 hover:border-[#5CE1E6]/50 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isLogoDocked
+                ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                : 'opacity-0 translate-y-6 scale-90 pointer-events-none'
+            }`}
           >
-            {[
-              { id: 'home', label: 'HOME' },
-              { id: 'theme', label: 'THEME' },
-              { id: 'gallery', label: 'GALLERY' },
-              { id: 'schedule', label: 'SCHEDULE' },
-              { id: 'sponsors', label: 'SPONSORS' },
-              { id: 'prizes', label: 'PRIZES' },
-              { id: 'teams', label: 'TEAMS' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className={`nav-pill px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-slate-100 whitespace-nowrap ${
-                  activeNav === item.id ? 'nav-pill-active' : ''
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
+            <HackedLogoMark className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
+            <span className="hidden md:inline font-cinzel text-sm sm:text-base tracking-[0.2em] text-white uppercase chromatic-text whitespace-nowrap">
+              HACKED 5.0
+            </span>
+          </button>
 
-          {/* Right: Instagram, LinkedIn & Date Waitlist CTA */}
-          <div className="pointer-events-auto hidden 2xl:flex items-center gap-2.5">
-            <a
-              href={ASSETS.socials.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Hacked 5.0 Instagram"
-              className="p-2.5 rounded-full bg-[#030407]/85 border border-white/15 text-slate-300 hover:text-[#FF4D8D] hover:border-[#FF4D8D]/60 transition-all backdrop-blur-xl"
-            >
-              <Icons.Instagram className="w-4 h-4" />
-            </a>
-            <a
-              href={ASSETS.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Hacked 5.0 LinkedIn"
-              className="p-2.5 rounded-full bg-[#030407]/85 border border-white/15 text-slate-300 hover:text-[#5CE1E6] hover:border-[#5CE1E6]/60 transition-all backdrop-blur-xl"
-            >
-              <Icons.Linkedin className="w-4 h-4" />
-            </a>
+          {/* Right Pill: BMU + SATA + Burger Menu */}
+          <div className="pointer-events-auto flex items-center gap-3 sm:gap-5 rounded-l-full pl-3 sm:pl-7 pr-3 sm:pr-6 py-2 sm:py-3 bg-[#0A0C12]/92 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+            <div className="hidden sm:flex items-center gap-4 sm:gap-5">
+              <NavbarLogo
+                slug="bmu"
+                alt="BML Munjal University"
+                fallbackTitle="BML MUNJAL"
+                fallbackSub="UNIVERSITY"
+                className="h-8 sm:h-10"
+              />
+              <NavbarLogo
+                slug="sata"
+                alt="SATA"
+                fallbackTitle="SATA"
+                className="h-8 sm:h-10"
+              />
+            </div>
+
+            <span className="hidden sm:block w-px h-7 bg-white/20 shrink-0" aria-hidden="true" />
+
+            {/* Burger Menu Toggle */}
             <button
-              onClick={() => setIsNotifyOpen(true)}
-              className="px-4 py-2.5 rounded-full bg-white text-[#030407] font-bold text-xs tracking-wider uppercase hover:bg-[#5CE1E6] transition-colors shadow-[0_0_20px_rgba(92,225,230,0.4)]"
+              type="button"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMenuOpen}
+              className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-[#5CE1E6]/20 border border-white/15 hover:border-[#5CE1E6]/60 flex flex-col items-center justify-center gap-1.5 transition-all"
             >
-              Notify Dates
+              <span
+                className={`block w-4 h-0.5 bg-white rounded-full transition-all duration-300 ${
+                  isMenuOpen ? 'translate-y-2 rotate-45 bg-[#5CE1E6]' : ''
+                }`}
+              />
+              <span
+                className={`block w-4 h-0.5 bg-white rounded-full transition-all duration-300 ${
+                  isMenuOpen ? 'opacity-0' : ''
+                }`}
+              />
+              <span
+                className={`block w-4 h-0.5 bg-white rounded-full transition-all duration-300 ${
+                  isMenuOpen ? '-translate-y-2 -rotate-45 bg-[#5CE1E6]' : ''
+                }`}
+              />
             </button>
           </div>
         </div>
       </header>
 
+      {/* Burger Menu Drawer & Backdrop */}
+      {isMenuOpen && (
+        <>
+          <div
+            onClick={() => setIsMenuOpen(false)}
+            className="fixed inset-0 z-[55] bg-[#030407]/55 backdrop-blur-sm transition-opacity"
+            aria-hidden="true"
+          />
+          <nav
+            aria-label="Primary Navigation"
+            style={{ animation: 'menuDropIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
+            className="fixed top-[78px] sm:top-[88px] right-4 sm:right-6 z-[60] w-[300px] sm:w-[340px] max-w-[calc(100vw-2rem)] rounded-3xl overflow-hidden bg-gradient-to-b from-[#0E1424]/94 via-[#090D18]/96 to-[#05070E]/98 backdrop-blur-2xl border border-white/15 shadow-[0_28px_80px_rgba(0,0,0,0.9),0_0_35px_rgba(92,225,230,0.16),inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col"
+          >
+            {/* Top Prismatic Hairline Accent */}
+            <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#5CE1E6] to-transparent opacity-80 shrink-0" />
+
+            <div className="p-4 sm:p-5 flex flex-col gap-3.5">
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+                <span className="font-mono-code text-[10px] tracking-[0.26em] uppercase text-[#5CE1E6] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5CE1E6] animate-pulse" />
+                  NAVIGATION
+                </span>
+                <span className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-500">
+                  HACKED 5.0
+                </span>
+              </div>
+
+              {/* Mobile-only BMU & SATA Logos inside drawer */}
+              <div className="flex sm:hidden items-center justify-center gap-4 pb-2.5 border-b border-white/10">
+                <NavbarLogo
+                  slug="bmu"
+                  alt="BML Munjal University"
+                  fallbackTitle="BML MUNJAL"
+                  fallbackSub="UNIVERSITY"
+                  className="h-7"
+                />
+                <span className="w-px h-6 bg-white/20" aria-hidden="true" />
+                <NavbarLogo
+                  slug="sata"
+                  alt="SATA"
+                  fallbackTitle="SATA"
+                  className="h-7"
+                />
+              </div>
+
+              {/* Compact 2-Column Editorial Nav Grid (Zero Scrollbar, Zero Overlap) */}
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'home', num: '01', label: 'HOME' },
+                  { id: 'theme', num: '02', label: 'THEME' },
+                  { id: 'gallery', num: '03', label: 'GALLERY' },
+                  { id: 'schedule', num: '04', label: 'SCHEDULE' },
+                  { id: 'prizes', num: '05', label: 'PRIZES' },
+                  { id: 'sponsors', num: '06', label: 'SPONSORS' },
+                  { id: 'teams', num: '07', label: 'TEAMS' },
+                  { id: 'contact', num: '08', label: 'CONTACT' },
+                ].map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => scrollToSection(item.id)}
+                      className={`group w-full text-left px-3 py-2 rounded-xl transition-all duration-200 flex items-center justify-between border ${
+                        isActive
+                          ? 'bg-gradient-to-r from-[#5CE1E6]/18 via-[#5CE1E6]/8 to-transparent border-[#5CE1E6]/45 text-white shadow-[inset_0_1px_0_rgba(92,225,230,0.25)]'
+                          : 'border-white/[0.06] bg-white/[0.02] text-slate-300 hover:bg-white/[0.07] hover:border-white/15 hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`font-mono-code text-[9.5px] tracking-wider shrink-0 transition-colors ${
+                            isActive ? 'text-[#5CE1E6]' : 'text-slate-500 group-hover:text-[#5CE1E6]'
+                          }`}
+                        >
+                          {item.num}
+                        </span>
+                        <span className="font-cinzel text-[11px] sm:text-xs tracking-[0.14em] uppercase truncate">
+                          {item.label}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Drawer Footer CTA & White Social Pills */}
+              <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    setIsNotifyOpen(true);
+                  }}
+                  className="w-full py-2.5 px-4 rounded-full bg-white text-[#030407] font-bold text-xs tracking-[0.18em] uppercase hover:bg-[#5CE1E6] transition-all shadow-[0_0_24px_rgba(92,225,230,0.3)] flex items-center justify-center gap-2"
+                >
+                  <span>Notify Dates</span>
+                  <Icons.ArrowRight className="w-3.5 h-3.5" />
+                </button>
+
+                <div className="flex items-center justify-center gap-2">
+                  <a
+                    href={ASSETS.socials.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-2 rounded-full bg-white/[0.06] border border-white/12 hover:border-[#5CE1E6]/50 text-white text-[10px] font-mono-code uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <Icons.Instagram className="w-3.5 h-3.5 text-white" />
+                    <span>Instagram</span>
+                  </a>
+                  <a
+                    href={ASSETS.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-2 rounded-full bg-white/[0.06] border border-white/12 hover:border-[#5CE1E6]/50 text-white text-[10px] font-mono-code uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <Icons.Linkedin className="w-3.5 h-3.5 text-white" />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </nav>
+        </>
+      )}
+
       {/* Keep the teaser behind the original hero content and overlay. */}
       <section id="home" className="event-hero">
-        <video
+        <ViewportVideo
+          src={ASSETS.teaserVideo}
           className="hero-video"
-          autoPlay
-          loop
-          muted
-          playsInline
           preload="auto"
           aria-label="HACKED 5.0 Into the Unknown teaser"
-        >
-          <source src={ASSETS.teaserVideo} type="video/mp4" />
-        </video>
+        />
         <div className="hero-shade" aria-hidden="true" />
 
         <div className="hero-content">
           <p className="hero-presenter font-mono-code">SATA PRESENTS</p>
-          <HackedLogoMark className="hero-logo" />
-          <h1 className="hero-title">HACKED 5.0</h1>
-          <div className="hero-theme">
-            <span className="font-mono-code">THE THEME</span>
-            <p>INTO THE UNKNOWN</p>
+          <div
+            ref={heroLogoRef}
+            className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isLogoDocked
+                ? 'opacity-0 -translate-y-16 scale-50'
+                : 'opacity-100 translate-y-0 scale-100'
+            }`}
+          >
+            <HackedLogoMark className="hero-logo" />
           </div>
+          <h1 className="hero-title">HACKED 5.0</h1>
           <p className="hero-description">A 24-hour open-innovation hackathon at BML Munjal University.</p>
           <p className="hero-status font-mono-code">DATES TO BE ANNOUNCED</p>
           <div className="hero-actions">
             <button onClick={() => setIsNotifyOpen(true)} className="hero-action hero-action-primary">
               Get Notified <Icons.ArrowRight className="w-4 h-4" />
             </button>
-            <button onClick={() => scrollToSection('sponsors')} className="hero-action hero-action-secondary">
+            <button onClick={() => scrollToSection('contact')} className="hero-action hero-action-secondary">
               Partner With Us
             </button>
           </div>
@@ -669,43 +1131,160 @@ function HackedAppContent() {
       </section>
 
       {/* Keep the full event metrics, without extending the opening screen. */}
-      <div className="event-metrics" aria-label="Event at a glance">
-        {[
-          ['24 HRS', 'Non-Stop Build'],
-          ['350+', 'National Hackers'],
-          ['100+', 'Colleges & Unis'],
-          ['3,500+', '67th Milestone Footfall'],
-        ].map(([value, label]) => (
-          <div key={label}>
-            <p className="event-metric-value">{value}</p>
-            <p className="font-mono-code">{label}</p>
-          </div>
-        ))}
+      <div className="px-4 sm:px-8" data-reveal>
+        <div className="event-metrics" aria-label="Event at a glance">
+          {[
+            ['24 HRS', 'Non-Stop Build'],
+            ['350+', 'National Hackers'],
+            ['100+', 'Colleges & Unis'],
+            ['3,500+', '67th Milestone Footfall'],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <p className="event-metric-value">{value}</p>
+              <p className="font-mono-code">{label}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <section id="theme" className="py-20 sm:py-28 px-4 sm:px-8">
+      <section id="theme" className="py-20 sm:py-28 px-4 sm:px-8 relative">
         <div className="max-w-6xl mx-auto">
-          <p className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] mb-5">// THE THEME — OPEN INNOVATION</p>
-          <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight mb-10">Why “INTO THE UNKNOWN”?</h2>
-          <div className="max-w-3xl space-y-6 text-base sm:text-lg leading-relaxed text-slate-300">
-            <p>The greatest breakthroughs never happen inside a predefined checklist. Guided by the theme INTO THE UNKNOWN—which captures the thrill of stepping beyond familiar boundaries and building something nobody has seen yet—Hacked 5.0 embraces an open-innovation format. It empowers students to choose their own fields of innovation, identify pressing challenges, and craft impactful solutions that address both societal and technological needs.</p>
-            <p>Whether you are engineering an AI pipeline, prototyping embedded hardware, or reimagining civic infrastructure, you set the problem statement—and you build the answer from scratch in 24 hours.</p>
+          {/* PART 1: EVENT THEME & OVERVIEW (BEFORE "WHY INTO THE UNKNOWN?") */}
+          <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16 sm:mb-20">
+            <div className="lg:col-span-7">
+              <p className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] mb-4">
+                // EVENT THEME • 67TH MILESTONE × HERO&apos;S CHALLENGE 2027
+              </p>
+              <h2 className="font-cinzel text-4xl sm:text-6xl font-bold tracking-[0.12em] text-white uppercase chromatic-text mb-6">
+                INTO THE UNKNOWN
+              </h2>
+              <div className="space-y-4 text-sm sm:text-base leading-relaxed text-slate-300">
+                <p>
+                  As our flagship contribution to <span className="text-white font-semibold">67th Milestone × Hero&apos;s Challenge 2027</span>, the{' '}
+                  <span className="text-white font-semibold">Science And Technology Appreciation Club (SATA)</span> at{' '}
+                  <span className="text-white font-semibold">BML Munjal University</span> is organizing{' '}
+                  <span className="text-[#5CE1E6] font-semibold">HACKED 5.0</span> — a national-scale, 24-hour All-India Hackathon.
+                </p>
+                <p>
+                  As the sole flagship event organized by SATA during the fest, our entire team channels complete technical, operational, and creative bandwidth into bringing together student developers, designers, engineers, and problem-solvers from colleges across India to conceptualize, build, and pitch functional prototypes within a continuous 24-hour sprint.
+                </p>
+              </div>
+            </div>
+
+            {/* Main Theme Overview GIF Slot (Adapts to Natural GIF Resolution) */}
+            <div className="lg:col-span-5">
+              <ThemeGifSlot
+                slug="theme-overview"
+                alt="Hacked 5.0 Into the Unknown Theme Visual"
+                label="Theme Visual"
+                accent="#5CE1E6"
+                className="shadow-[0_20px_60px_rgba(0,0,0,0.7)]"
+              />
+            </div>
           </div>
-          <div className="mt-16 sm:mt-20 border-t border-white/20">
+
+          {/* PART 2: KEY EVENT HIGHLIGHTS & FORMAT */}
+          <div data-reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-20 sm:mb-24">
             {[
-              { number: '01', title: 'Uncharted Freedom', subtitle: 'Open Innovation', text: 'No rigid track boxes or forced prompts. You decide which domain to disrupt—from AI, FinTech, and Web3 to Healthcare, Sustainability, and Hardware—and own your problem statement from day one.' },
-              { number: '02', title: 'Real-World Impact', subtitle: 'Societal & Tech Needs', text: 'Great code solves real problems. Identify pressing societal and technological challenges and turn raw concepts into working, high-impact prototypes that matter beyond the demo stage.' },
-              { number: '03', title: '24 Hours of Pure Creation', text: 'Step out of your comfort zone with a team of builders, designers, and engineers. Experiment fast, break assumptions, and ship something nobody has seen yet before the clock runs out.' },
-            ].map((pillar) => (
-              <article key={pillar.number} className="grid grid-cols-1 md:grid-cols-[80px_1fr_1fr] gap-5 md:gap-8 py-10 sm:py-12 border-b border-white/15">
-                <span className="font-mono-code text-sm text-[#5CE1E6]">{pillar.number} //</span>
+              {
+                tag: '01 • NATIONAL SCALE',
+                title: 'National Participation',
+                text: 'Attracts student innovators from colleges across India to compete live on the BML Munjal University campus.',
+                accent: 'text-[#5CE1E6]',
+              },
+              {
+                tag: '02 • BUILD SPRINT',
+                title: '24-Hour Build Sprint',
+                text: 'Continuous overnight development backed by structured mentorship checkpoints, technical evaluations, and live jury pitches.',
+                accent: 'text-[#FF4D8D]',
+              },
+              {
+                tag: '03 • OPEN THEME',
+                title: 'Open-Innovation Format',
+                text: 'Empowers students to choose their own fields of innovation, identify pressing challenges, and craft high-impact solutions.',
+                accent: 'text-[#FFB347]',
+              },
+              {
+                tag: '04 • PROTOTYPE FIRST',
+                title: 'Prototype-First Judging',
+                text: 'Teams are evaluated on working code/hardware, originality, technical execution, and real-world impact — not theoretical decks.',
+                accent: 'text-emerald-400',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="chromatic-card rounded-2xl p-6 flex flex-col justify-between"
+              >
                 <div>
-                  <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">{pillar.title}</h3>
-                  {pillar.subtitle && <p className="text-sm text-slate-400 mt-3">{pillar.subtitle}</p>}
+                  <span className={`font-mono-code text-[10px] tracking-[0.22em] uppercase block mb-2.5 ${item.accent}`}>
+                    {item.tag}
+                  </span>
+                  <h3 className="font-cinzel text-lg font-bold text-white uppercase tracking-wide mb-2.5">
+                    {item.title}
+                  </h3>
+                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                    {item.text}
+                  </p>
                 </div>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">{pillar.text}</p>
-              </article>
+              </div>
             ))}
+          </div>
+
+          {/* PART 3: WHY "INTO THE UNKNOWN"? + 3 CORE REASONS */}
+          <div data-reveal className="pt-12 border-t border-white/15">
+            <p className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] mb-4">
+              // THEME RATIONALE — SATA CORE TEAM
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight mb-5">
+              Why “INTO THE UNKNOWN”?
+            </h2>
+            <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-slate-300">
+              After sitting down and deliberating intensively for several weeks, the SATA core team finalized{' '}
+              <span className="text-white font-semibold">INTO THE UNKNOWN</span> as the official theme for HACKED 5.0 for three core reasons:
+            </p>
+
+            <div className="mt-12 sm:mt-16 border-t border-white/20">
+              {[
+                {
+                  number: '01',
+                  title: 'Breaking Past Predefined Tracks',
+                  subtitle: 'Uncharted Territory',
+                  text: 'Most hackathons confine builders to narrow, predictable prompts. The SATA team wanted the fifth edition of HACKED to capture the thrill of stepping beyond familiar boundaries — challenging participants to venture into uncharted territory and build something nobody has seen yet.',
+                },
+                {
+                  number: '02',
+                  title: 'Complete Open-Innovation Freedom',
+                  subtitle: 'Your Domain, Your Vision',
+                  text: 'INTO THE UNKNOWN directly reinforces our open-theme format. Instead of forcing students into fixed boxes, it gives them the autonomy to pick their own domains — whether AI, Embedded Systems, FinTech, HealthTech, Sustainability, or unconventional cross-disciplinary builds — and solve challenges that genuinely matter.',
+                },
+                {
+                  number: '03',
+                  title: 'A Milestone Leap (5.0)',
+                  subtitle: 'Elevating the Benchmark',
+                  text: 'Reaching the 5.0 edition marks a major evolution in scale and ambition for SATA, reflecting both the fearless mindset we expect from participants and our team’s commitment to elevating the technical benchmark of the fest.',
+                },
+              ].map((pillar) => (
+                <article
+                  key={pillar.number}
+                  className="grid grid-cols-1 md:grid-cols-[80px_1fr_1.35fr] gap-5 md:gap-8 py-10 sm:py-12 border-b border-white/15"
+                >
+                  <span className="font-mono-code text-sm text-[#5CE1E6]">
+                    {pillar.number} //
+                  </span>
+                  <div>
+                    <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight text-white">
+                      {pillar.title}
+                    </h3>
+                    <p className="font-mono-code text-xs uppercase tracking-widest text-slate-400 mt-3">
+                      {pillar.subtitle}
+                    </p>
+                  </div>
+                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    {pillar.text}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -715,7 +1294,7 @@ function HackedAppContent() {
           SECTION 2.5: ART & VISUAL GALLERY (ORIGINKIT LIQUID GLASS CAROUSEL)
       ====================================================================== */}
       <section id="gallery" className="py-20 sm:py-28 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div data-reveal className="max-w-7xl mx-auto px-4 sm:px-8 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
               // DIMENSION 01.5 — VISUAL ARCHIVE
@@ -731,29 +1310,31 @@ function HackedAppContent() {
           ref={galleryContainerRef}
           onMouseMove={handleGalleryMouseMove}
           onMouseLeave={() => setIsCursorOnGallery(false)}
-          className="w-full h-[380px] sm:h-[440px] relative border-y border-white/10 bg-[#030407]"
+          className="w-full h-[290px] sm:h-[380px] md:h-[440px] relative border-y border-white/10 bg-[#030407] touch-pan-y"
         >
-          <LiquidGlassCarousel
-            items={galleryItems}
-            background="#030407"
-            sizeMode="same"
-            gap={12}
-            cardWidth={400}
-            cardHeight={GALLERY_CARD_HEIGHT}
-            interaction={{
-              drag: true,
-              wheel: isCursorOnGallery,
-              clickToFocus: true,
-            }}
-            lens={{
-              shape: 'circle',
-              width: galleryLensWidth,
-              height: 3,
-              rotation: 0,
-              ringColor: '#00000000',
-              dispersion: 14,
-            }}
-          />
+          <ViewportMount>
+            <LiquidGlassCarousel
+              items={galleryItems}
+              background="#030407"
+              sizeMode="same"
+              gap={12}
+              cardWidth={galleryCardSize.width}
+              cardHeight={galleryCardSize.height}
+              interaction={{
+                drag: true,
+                wheel: isCursorOnGallery,
+                clickToFocus: true,
+              }}
+              lens={{
+                shape: 'circle',
+                width: galleryLensWidth,
+                height: 3,
+                rotation: 0,
+                ringColor: '#00000000',
+                dispersion: 14,
+              }}
+            />
+          </ViewportMount>
         </div>
       </section>
 
@@ -772,13 +1353,15 @@ function HackedAppContent() {
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <BerylCap
-            background="#030407"
-            size={220}
-            dispersion={50}
-            speed={50}
-            style={{ width: '100%', height: '100%' }}
-          />
+          <ViewportMount>
+            <BerylCap
+              background="#030407"
+              size={220}
+              dispersion={50}
+              speed={50}
+              style={{ width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
         </div>
 
         {/* Floating Clear Faceted Crystal (Bottom Left) */}
@@ -790,15 +1373,17 @@ function HackedAppContent() {
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <SingleClearFaceted
-            background="#030407"
-            scale={61}
-            facets={6}
-            dispersion={79}
-            light={92}
-            speed={50}
-            style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
-          />
+          <ViewportMount>
+            <SingleClearFaceted
+              background="#030407"
+              scale={61}
+              facets={6}
+              dispersion={79}
+              light={92}
+              speed={50}
+              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
         </div>
 
         {/* Floating Six Chunky Cubes (Upper Left) */}
@@ -810,14 +1395,16 @@ function HackedAppContent() {
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <SixChunkyCubes
-            background="#030407"
-            scale={78}
-            spread={55}
-            speed={50}
-            iridescence={100}
-            style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
-          />
+          <ViewportMount>
+            <SixChunkyCubes
+              background="#030407"
+              scale={78}
+              spread={55}
+              speed={50}
+              iridescence={100}
+              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
         </div>
 
         {/* Floating Prism Glass Dodecahedron (Mid Right) */}
@@ -827,12 +1414,14 @@ function HackedAppContent() {
             animation: 'floatSlowAlt 6.8s ease-in-out 0.6s infinite',
           }}
         >
-          <PeridotCore
-            background="transparent"
-            scale={115}
-            speed={5}
-            style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
-          />
+          <ViewportMount>
+            <PeridotCore
+              background="transparent"
+              scale={115}
+              speed={5}
+              style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+            />
+          </ViewportMount>
         </div>
 
         {/* Floating Transparent Glass Cube (Bottom Right) */}
@@ -844,10 +1433,12 @@ function HackedAppContent() {
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <TransparentGlassCube
-            background="#030407"
-            style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
-          />
+          <ViewportMount>
+            <TransparentGlassCube
+              background="#030407"
+              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
         </div>
 
         {/* Floating Morphing Glass Torus (Mid Left) */}
@@ -859,18 +1450,20 @@ function HackedAppContent() {
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <MorphingGlassTorus
-            background="#030407"
-            speed={70}
-            scale={80}
-            morph={41}
-            iridescence={70}
-            reflection={20}
-            style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
-          />
+          <ViewportMount>
+            <MorphingGlassTorus
+              background="#030407"
+              speed={70}
+              scale={80}
+              morph={41}
+              iridescence={70}
+              reflection={20}
+              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
         </div>
 
-        <div className="max-w-5xl mx-auto relative z-10">
+        <div data-reveal className="max-w-5xl mx-auto relative z-10">
           <div className="text-center mb-14">
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
               // DIMENSION 02 — CHRONOLOGY
@@ -905,35 +1498,58 @@ function HackedAppContent() {
             ))}
           </div>
 
-          {/* Timeline Cards */}
-          <div className="space-y-4">
-            {filteredSchedule.map((item, idx) => (
-              <div
-                key={idx}
-                className="chromatic-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="flex items-start sm:items-center gap-4">
+          {/* Compact Expandable Details Itinerary (2-Column Day 01 | Day 02) */}
+          <div
+            className={`grid gap-6 sm:gap-8 ${
+              scheduleFilter === 'all' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 max-w-2xl mx-auto'
+            }`}
+          >
+            {[
+              { id: 'day1', heading: 'Day 01 — Launch', tag: 'PRE-HACK TO HOUR 12' },
+              { id: 'day2', heading: 'Day 02 — Finale', tag: 'HOUR 12 TO DEPARTURE' },
+            ]
+              .filter((col) => scheduleFilter === 'all' || scheduleFilter === col.id)
+              .map((col) => {
+                const items = scheduleItems.filter((item) => item.day === col.id);
+                return (
                   <div
-                    className={`px-3.5 py-2 rounded-xl border font-mono-code text-xs font-bold shrink-0 ${item.badgeColor}`}
+                    key={col.id}
+                    className="glass-panel rounded-2xl overflow-hidden"
                   >
-                    {item.time}
+                    <div className="px-5 py-3.5 border-b border-white/15 bg-white/[0.03] flex items-center justify-between">
+                      <h3 className="text-sm sm:text-base text-white">{col.heading}</h3>
+                      <span className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-400">
+                        {col.tag}
+                      </span>
+                    </div>
+
+                    <div className="divide-y divide-white/10">
+                      {items.map((item, idx) => (
+                        <details key={idx} className="group">
+                          <summary className="list-none cursor-pointer px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors [&::-webkit-details-marker]:hidden">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3.5 min-w-0">
+                              <span
+                                className={`font-mono-code text-[10px] sm:text-[11px] font-bold tracking-wider uppercase sm:w-[126px] shrink-0 ${item.accent}`}
+                              >
+                                {item.time}
+                              </span>
+                              <span className="text-xs sm:text-sm font-medium text-slate-100 group-open:text-[#5CE1E6] transition-colors">
+                                {item.title}
+                              </span>
+                            </div>
+                            <span className="font-mono-code text-xs text-slate-500 group-open:text-[#5CE1E6] group-open:rotate-45 transition-transform shrink-0">
+                              +
+                            </span>
+                          </summary>
+                          <div className="px-4 sm:px-5 pb-3.5 pt-0.5 sm:pl-[154px] text-xs text-slate-400 leading-relaxed">
+                            {item.desc}
+                          </div>
+                        </details>
+                      ))}
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-cinzel text-base sm:text-lg font-bold text-white uppercase tracking-wide">
-                      {item.title}
-                    </h4>
-                    <p className="text-slate-400 text-xs sm:text-sm mt-0.5">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-                <span
-                  className={`font-mono-code text-[11px] uppercase tracking-widest shrink-0 ${item.tagColor}`}
-                >
-                  {item.tag}
-                </span>
-              </div>
-            ))}
+                );
+              })}
           </div>
         </div>
       </section>
@@ -944,7 +1560,7 @@ function HackedAppContent() {
           SECTION 4: PRIZES & REWARDS
       ====================================================================== */}
       <section id="prizes" className="py-20 sm:py-28 px-4 sm:px-8 relative">
-        <div className="max-w-7xl mx-auto">
+        <div data-reveal className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#FFB347] block mb-2">
               // DIMENSION 03 — PRIZES
@@ -976,16 +1592,11 @@ function HackedAppContent() {
           SECTION 5: SPONSORS & PARTNERSHIP MATRIX
       ====================================================================== */}
       <section id="sponsors" className="py-20 sm:py-28 relative overflow-hidden">
-        {/* Partner Video Background Overlay */}
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-screen pointer-events-none z-0"
-        >
-          <source src={ASSETS.tiersVideo} type="video/mp4" />
-        </video>
+        {/* Partner Video Background Overlay (Auto-pauses off-screen) */}
+        <ViewportVideo
+          src={ASSETS.tiersVideo}
+          className="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none z-0 [transform:translateZ(0)]"
+        />
 
         {/* Radial & Edge Vignette for Text & Card Legibility */}
         <div
@@ -996,7 +1607,7 @@ function HackedAppContent() {
           }}
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
+        <div data-reveal className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
             <div>
               <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#FF4D8D] block mb-2">
@@ -1079,7 +1690,7 @@ function HackedAppContent() {
           SECTION 6: CORE ORGANIZING TEAM
       ====================================================================== */}
       <section id="teams" className="py-20 sm:py-28 px-4 sm:px-8 relative">
-        <div className="max-w-6xl mx-auto">
+        <div data-reveal className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
               // DIMENSION 05 — COMMAND CREW
@@ -1096,18 +1707,20 @@ function HackedAppContent() {
             {coreTeam.map((member, index) => (
                 <article key={member.name} className="team-card">
                   <div className="team-glass" aria-hidden="true">
-                    <LiquidGlassCluster
-                      background="#030407"
-                      shape="Torus"
-                      size={95}
-                      depth={48}
-                      speed={65}
-                      direction={index % 2 === 0 ? 'Clockwise' : 'Counterclockwise'}
-                      backdrop={{ type: 'Image', image: DUMMY_BACKDROP }}
-                      glass={{ tint: ['#5CE1E6', '#FF4D8D', '#FFB347'][index], chromatic: 85, frost: 35 }}
-                      orient={{ angleX: 35 + index * 20, angleY: index * 30, angleZ: 0, offsetX: 0, offsetY: 0 }}
-                      style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%', touchAction: 'pan-y' }}
-                    />
+                    <ViewportMount>
+                      <LiquidGlassCluster
+                        background="#060810"
+                        shape="Torus"
+                        size={56}
+                        depth={30}
+                        speed={55}
+                        direction={index % 2 === 0 ? 'Clockwise' : 'Counterclockwise'}
+                        backdrop={{ type: 'None' }}
+                        glass={{ tint: ['#5CE1E6', '#FF4D8D', '#FFB347'][index], chromatic: 75, frost: 18 }}
+                        orient={{ angleX: 30 + index * 18, angleY: index * 25, angleZ: 0, offsetX: 0, offsetY: 0 }}
+                        style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%', touchAction: 'pan-y' }}
+                      />
+                    </ViewportMount>
                   </div>
                   <div className="team-card-content">
                     <TeamAvatar
@@ -1154,21 +1767,23 @@ function HackedAppContent() {
       {/* =====================================================================
           FOOTER & CONTACT US WITH ORIGINKIT COROLLA GLEAM BACKDROP
       ====================================================================== */}
-      <footer className="relative overflow-hidden border-t border-white/10 bg-[#030407] min-h-[220px] sm:min-h-[260px] flex items-center py-8 sm:py-10 px-4 sm:px-8">
+      <footer id="contact" className="relative overflow-hidden border-t border-white/10 bg-[#030407] py-12 sm:py-16 px-4 sm:px-8">
         {/* Interactive Iridescent Glass Ring Backdrop (Half-Circle Arch from Bottom Edge) */}
         <div className="absolute inset-0 z-0">
-          <CorollaGleam
-            background="#030407"
-            warm="#FF4D8D"
-            cool="#5CE1E6"
-            scale={205}
-            hover={100}
-            breathe={60}
-            speed={50}
-            spin={10}
-            placement={{ x: 0, y: 50, angle: 0, tilt: 0 }}
-            style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
-          />
+          <ViewportMount>
+            <CorollaGleam
+              background="#030407"
+              warm="#FF4D8D"
+              cool="#5CE1E6"
+              scale={205}
+              hover={100}
+              breathe={60}
+              speed={50}
+              spin={10}
+              placement={{ x: 0, y: 50, angle: 0, tilt: 0 }}
+              style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+            />
+          </ViewportMount>
         </div>
 
         {/* Soft Edge Vignette so Contact Text & Buttons Stay Crisp */}
@@ -1176,50 +1791,128 @@ function HackedAppContent() {
           className="absolute inset-0 z-[1] pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(3,4,7,0.88) 0%, rgba(3,4,7,0.42) 45%, rgba(3,4,7,0.82) 100%)',
+              'linear-gradient(180deg, rgba(3,4,7,0.9) 0%, rgba(3,4,7,0.52) 50%, rgba(3,4,7,0.88) 100%)',
           }}
         />
 
         {/* Foreground Contact Us & Social Links (pointer-events-none lets hover reach CorollaGleam) */}
-        <div className="relative z-10 max-w-7xl mx-auto w-full pointer-events-none flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="chromatic-card pointer-events-auto rounded-3xl p-5 sm:p-6 flex flex-col items-center md:items-start text-center md:text-left max-w-xl">
-            <span className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-[#5CE1E6] mb-1.5">
-              // CONTACT US &amp; TRANSMISSION
-            </span>
-            <span className="font-cinzel text-lg sm:text-xl font-bold tracking-[0.2em] text-white uppercase chromatic-text">
-              HACKED 5.0 — INTO THE UNKNOWN
-            </span>
-            <span className="text-xs sm:text-sm text-slate-300 mt-1.5">
-              BML Munjal University (A Hero Group Initiative) • NH-48, Kapriwas, Gurugram, Haryana
-            </span>
-            <a
-              href={`mailto:${ASSETS.socials.email}`}
-              className="inline-flex items-center gap-2 font-mono-code text-xs sm:text-sm text-[#5CE1E6] hover:underline mt-2.5"
+        <div data-reveal className="relative z-10 max-w-7xl mx-auto w-full pointer-events-none flex flex-col gap-8">
+          {/* Header Prompt */}
+          <div className="pointer-events-auto text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-[#5CE1E6] block mb-1.5">
+                // CONTACT US &amp; PARTNERSHIPS
+              </span>
+              <h2 className="text-xl sm:text-2xl text-white">
+                For any queries or updates, feel free to contact us at :
+              </h2>
+            </div>
+
+            <div
+              ref={footerSocialsRef}
+              className={`pointer-events-auto flex flex-wrap items-center justify-center md:justify-end gap-3 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isFooterSocialsVisible
+                  ? 'opacity-100 translate-x-0 scale-100'
+                  : 'opacity-100 sm:opacity-0 sm:-translate-x-10 sm:scale-90'
+              }`}
             >
-              <Icons.Mail className="w-4 h-4" />
-              <span>{ASSETS.socials.email}</span>
-            </a>
+              <a
+                href={ASSETS.socials.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 px-5 py-2.5 rounded-full glass-panel text-xs font-bold tracking-wider uppercase text-white hover:border-[#5CE1E6]/60 transition-all"
+              >
+                <Icons.Instagram className="w-4 h-4 text-white" />
+                <span>Instagram</span>
+              </a>
+              <a
+                href={ASSETS.socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 px-5 py-2.5 rounded-full glass-panel text-xs font-bold tracking-wider uppercase text-white hover:border-[#5CE1E6]/60 transition-all"
+              >
+                <Icons.Linkedin className="w-4 h-4 text-white" />
+                <span>LinkedIn</span>
+              </a>
+            </div>
           </div>
 
-          <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={ASSETS.socials.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2.5 px-5 py-2.5 rounded-full chromatic-card text-xs font-bold tracking-wider uppercase text-white hover:text-[#FF4D8D] transition-all"
-            >
-              <Icons.Instagram className="w-4 h-4 text-[#FF4D8D]" />
-              <span>Instagram</span>
-            </a>
-            <a
-              href={ASSETS.socials.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2.5 px-5 py-2.5 rounded-full chromatic-card text-xs font-bold tracking-wider uppercase text-white hover:text-[#5CE1E6] transition-all"
-            >
-              <Icons.Linkedin className="w-4 h-4 text-[#5CE1E6]" />
-              <span>LinkedIn</span>
-            </a>
+          {/* 4 Official Contact Cards */}
+          <div className="pointer-events-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            {[
+              {
+                name: 'Devansh Malik',
+                role: 'President',
+                phone: '+91 9416102626',
+                phoneHref: 'tel:+919416102626',
+                email: 'devansh.malik.24cse@bmu.edu.in',
+                accent: 'text-[#5CE1E6]',
+              },
+              {
+                name: 'Janya Sharma',
+                role: 'Vice-President',
+                phone: '+91 9695330044',
+                phoneHref: 'tel:+919695330044',
+                email: 'janya.sharma.25cse@bmu.edu.in',
+                accent: 'text-[#FF4D8D]',
+              },
+              {
+                name: 'Rishita Roy',
+                role: 'Sponsorship Lead',
+                phone: '+91 7004387049',
+                phoneHref: 'tel:+917004387049',
+                email: 'rishita.roy.25cse@bmu.edu.in',
+                accent: 'text-[#FFB347]',
+              },
+              {
+                name: 'Vedansh Mer',
+                role: 'Sponsorship POC',
+                phone: '+91 9557687953',
+                phoneHref: 'tel:+919557687953',
+                email: 'vedansh.mer.24cse@bmu.edu.in',
+                accent: 'text-emerald-400',
+              },
+            ].map((contact) => (
+              <div
+                key={contact.email}
+                className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2.5"
+              >
+                <div>
+                  <div className="font-cinzel text-sm sm:text-base text-white tracking-wider uppercase">
+                    {contact.name}
+                  </div>
+                  <div className={`font-mono-code text-[10px] tracking-[0.2em] uppercase mt-0.5 ${contact.accent}`}>
+                    ({contact.role})
+                  </div>
+                </div>
+                <div className="space-y-1.5 pt-2.5 border-t border-white/10 font-mono-code text-[11px]">
+                  <a
+                    href={contact.phoneHref}
+                    className="flex items-center gap-1.5 text-slate-200 hover:text-[#5CE1E6] transition-colors"
+                  >
+                    <Icons.Phone className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                    <span>{contact.phone}</span>
+                  </a>
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="block text-slate-400 hover:text-white truncate transition-colors"
+                    title={contact.email}
+                  >
+                    {contact.email}
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Venue & Event Bar */}
+          <div className="pointer-events-auto pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <span className="font-cinzel text-xs sm:text-sm tracking-[0.2em] text-white uppercase chromatic-text">
+              HACKED 5.0 — INTO THE UNKNOWN
+            </span>
+            <span className="font-mono-code text-[10px] sm:text-[11px] text-slate-400">
+              BML Munjal University (A Hero Group Initiative) • NH-48, Kapriwas, Gurugram, Haryana
+            </span>
           </div>
         </div>
       </footer>
