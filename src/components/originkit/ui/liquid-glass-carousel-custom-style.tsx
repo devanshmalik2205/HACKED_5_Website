@@ -750,9 +750,9 @@ function makeParams(p: LiquidGlassCarouselProps) {
         snapEase: ease * 0.56, // slower than the glide, so it reads as landing
         wheelSpeed: 0.28 * sens, // 5 -> 1.4
         dragSpeed: 0.32 * sens, // 5 -> 1.6
-        touchDrag: 1.0, // a finger expects the row to stick to it: 1:1
-        touchEase: 0.22,
-        friction: 0.865, // flick momentum decay, the original's
+        touchDrag: clamp(0.42 * sens, 1.1, 3.6), // responsive touch swipe scaled by sensitivity
+        touchEase: 0.28,
+        friction: 0.9, // smoother flick momentum decay
         snap: m.snap !== false,
         snapIdleMs: 120, // idle input before the settle fires
         clickSlop: 6, // px of travel that turns a click into a drag

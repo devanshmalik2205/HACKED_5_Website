@@ -187,16 +187,16 @@ nav button { flex-shrink: 0; }
   place-items: center;
   background: #030407;
 }
-/* Fit the width without stretching; allow vertical crop on wide screens. */
+/* Fill desktop, horizontal/vertical tablets, and phones cleanly without cutting or letterboxing. */
 .hero-video {
   position: absolute;
-  left: 0;
-  top: 50%;
+  inset: 0;
   width: 100%;
-  height: auto;
-  transform: translate3d(0, -50%, 0);
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  transform: translateZ(0);
   backface-visibility: hidden;
-  object-fit: contain;
   pointer-events: none;
   z-index: -2;
 }
@@ -338,13 +338,6 @@ nav button { flex-shrink: 0; }
 }
 .team-card-content > * { max-width: 100%; }
 @media (max-width: 768px) {
-  /* Fill portrait phone & tablet screens cleanly instead of letterboxing */
-  .hero-video {
-    top: 0;
-    height: 100%;
-    transform: translateZ(0);
-    object-fit: cover;
-  }
   .event-hero {
     padding: 88px 16px 28px;
   }

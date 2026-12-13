@@ -294,16 +294,24 @@ const NavbarLogo = ({ slug, alt, fallbackTitle, fallbackSub, className = 'h-7 sm
 const THEME_GIF_EXTS = ['gif', 'webp', 'png', 'jpg'];
 
 const ThemeGifSlot = ({ slug, alt, label, accent = '#5CE1E6', className = '' }) => {
+  const [useVideo, setUseVideo] = useState(true);
   const [extIdx, setExtIdx] = useState(0);
-  const hasMedia = extIdx < THEME_GIF_EXTS.length;
+  const hasImage = extIdx < THEME_GIF_EXTS.length;
 
   return (
     <div
       className={`relative w-full rounded-2xl overflow-hidden border border-white/15 bg-[#080B14]/80 group ${
-        hasMedia ? '' : 'min-h-[240px]'
+        useVideo || hasImage ? '' : 'min-h-[240px]'
       } ${className}`}
     >
-      {hasMedia ? (
+      {useVideo ? (
+        <ViewportVideo
+          src={`/theme-gifs/${slug}.mp4`}
+          aria-label={alt}
+          onError={() => setUseVideo(false)}
+          className="w-full h-auto block [transform:translateZ(0)]"
+        />
+      ) : hasImage ? (
         <img
           src={`/theme-gifs/${slug}.${THEME_GIF_EXTS[extIdx]}`}
           alt={alt}
@@ -415,6 +423,7 @@ function HackedAppContent() {
   const [isCursorOnGallery, setIsCursorOnGallery] = useState(false);
   const [galleryLensWidth, setGalleryLensWidth] = useState(1.65);
   const [galleryCardSize, setGalleryCardSize] = useState({ width: 400, height: 300 });
+  const [isMobileGallery, setIsMobileGallery] = useState(false);
   const [isLogoDocked, setIsLogoDocked] = useState(false);
   const [isFooterSocialsVisible, setIsFooterSocialsVisible] = useState(false);
   const galleryContainerRef = useRef(null);
@@ -516,10 +525,13 @@ function HackedAppContent() {
       const aspect = w / h;
       setGalleryLensWidth(Math.min(3, Math.max(0.65, aspect * 0.53)));
       if (w < 640) {
-        setGalleryCardSize({ width: Math.min(270, Math.round(w * 0.76)), height: 210 });
+        setIsMobileGallery(true);
+        setGalleryCardSize({ width: Math.min(285, Math.round(w * 0.8)), height: 220 });
       } else if (w < 1024) {
+        setIsMobileGallery(false);
         setGalleryCardSize({ width: 340, height: 260 });
       } else {
+        setIsMobileGallery(false);
         setGalleryCardSize({ width: 400, height: 300 });
       }
     };
@@ -822,7 +834,7 @@ function HackedAppContent() {
       ====================================================================== */}
       <aside
         aria-label="Social Links"
-        className={`fixed left-0 top-1/2 -translate-y-1/2 z-40 hidden sm:flex flex-col items-center gap-3.5 rounded-r-3xl pl-3.5 pr-4 py-4 bg-[#0A0C12]/92 backdrop-blur-xl border-y border-r border-white/15 hover:border-[#5CE1E6]/45 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed left-0 top-1/2 -translate-y-1/2 z-40 hidden sm:flex flex-col items-center gap-3.5 rounded-r-3xl pl-3.5 pr-4 py-4 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-r border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isFooterSocialsVisible
             ? 'opacity-0 translate-y-24 scale-75 pointer-events-none'
             : 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
@@ -859,49 +871,49 @@ function HackedAppContent() {
             type="button"
             onClick={() => scrollToSection('home')}
             aria-label="Hacked 5.0 Home"
-            className="pointer-events-auto flex items-center rounded-r-full pl-3 sm:pl-7 pr-4 sm:pr-8 py-2 sm:py-3 bg-[#0A0C12]/92 backdrop-blur-xl border-y border-r border-white/15 hover:border-[#5CE1E6]/45 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
+            className="pointer-events-auto flex items-center rounded-r-full pl-3 md:pl-5 lg:pl-7 pr-4 md:pr-6 lg:pr-8 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-r border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
           >
             <NavbarLogo
               slug="67th-milestone"
               alt="67th Milestone & Hero's Challenge"
               fallbackTitle="67TH MILESTONE"
               fallbackSub="HERO'S CHALLENGE"
-              className="h-7 sm:h-11"
+              className="h-7 md:h-8 lg:h-10"
             />
           </button>
 
-          {/* Center Pill: Docked HACKED 5.0 Logo (Slides in when Hero Logo scrolls out) */}
+          {/* Center Pill: Docked HACKED 5.0 Logo (Compact emblem on mobile/tablet so it never collides with BMU) */}
           <button
             type="button"
             onClick={() => scrollToSection('home')}
             aria-label="Back to top — Hacked 5.0"
-            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 rounded-full px-2.5 sm:px-6 py-1.5 sm:py-2.5 bg-[#0A0C12]/92 backdrop-blur-xl border border-white/15 hover:border-[#5CE1E6]/50 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-2 lg:gap-3 rounded-full px-2.5 lg:px-5 py-1.5 lg:py-2.5 bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isLogoDocked
                 ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
                 : 'opacity-0 translate-y-6 scale-90 pointer-events-none'
             }`}
           >
-            <HackedLogoMark className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
-            <span className="hidden md:inline font-cinzel text-sm sm:text-base tracking-[0.2em] text-white uppercase chromatic-text whitespace-nowrap">
+            <HackedLogoMark className="w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 shrink-0" />
+            <span className="hidden lg:inline font-cinzel text-sm lg:text-base tracking-[0.2em] text-white uppercase chromatic-text whitespace-nowrap">
               HACKED 5.0
             </span>
           </button>
 
           {/* Right Pill: BMU + SATA + Burger Menu */}
-          <div className="pointer-events-auto flex items-center gap-3 sm:gap-5 rounded-l-full pl-3 sm:pl-7 pr-3 sm:pr-6 py-2 sm:py-3 bg-[#0A0C12]/92 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-            <div className="hidden sm:flex items-center gap-4 sm:gap-5">
+          <div className="pointer-events-auto flex items-center gap-2.5 md:gap-3.5 lg:gap-5 rounded-l-full pl-3.5 md:pl-5 lg:pl-7 pr-3 md:pr-4 lg:pr-6 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+            <div className="hidden sm:flex items-center gap-3 md:gap-4 lg:gap-5">
               <NavbarLogo
                 slug="bmu"
                 alt="BML Munjal University"
                 fallbackTitle="BML MUNJAL"
                 fallbackSub="UNIVERSITY"
-                className="h-8 sm:h-10"
+                className="h-6 md:h-7 lg:h-9"
               />
               <NavbarLogo
                 slug="sata"
                 alt="SATA"
                 fallbackTitle="SATA"
-                className="h-8 sm:h-10"
+                className="h-6 md:h-7 lg:h-9"
               />
             </div>
 
@@ -1270,7 +1282,7 @@ function HackedAppContent() {
           onMouseLeave={() => setIsCursorOnGallery(false)}
           className="w-full h-[290px] sm:h-[380px] md:h-[440px] relative border-y border-white/10 bg-[#030407] touch-pan-y"
         >
-          <ViewportMount rootMargin="900px 0px">
+          <ViewportMount rootMargin="350px 0px">
             <LiquidGlassCarousel
               items={GALLERY_ITEMS}
               background="#030407"
@@ -1278,6 +1290,11 @@ function HackedAppContent() {
               gap={12}
               cardWidth={galleryCardSize.width}
               cardHeight={galleryCardSize.height}
+              motion={{
+                sensitivity: isMobileGallery ? 8.5 : 5.5,
+                glide: isMobileGallery ? 4 : 5,
+                snap: true,
+              }}
               interaction={{
                 drag: true,
                 wheel: isCursorOnGallery,
@@ -1285,11 +1302,11 @@ function HackedAppContent() {
               }}
               lens={{
                 shape: 'circle',
-                width: galleryLensWidth,
-                height: 3,
+                width: isMobileGallery ? 0 : galleryLensWidth,
+                height: isMobileGallery ? 0 : 3,
                 rotation: 0,
                 ringColor: '#00000000',
-                dispersion: 14,
+                dispersion: isMobileGallery ? 0 : 14,
               }}
             />
           </ViewportMount>
@@ -1302,120 +1319,137 @@ function HackedAppContent() {
           SECTION 3: SCHEDULE (24-HOUR RUN OF SHOW — DATES TBD)
       ====================================================================== */}
       <section id="schedule" className="py-20 sm:py-28 px-4 sm:px-8 relative overflow-hidden">
-        {/* Floating Glass Keycap (Right) */}
+        {/* All 6 Floating 3D Glass Components behind the Frosted-Glass Timeline Table (Visible on ALL devices, GPU-capped) */}
+
+        {/* 1. Floating Glass Keycap (Top Right) */}
         <div
-          className="hidden lg:block absolute right-2 xl:right-8 top-12 xl:top-16 w-[230px] h-[230px] xl:w-[290px] xl:h-[290px] z-[5]"
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 sm:right-2 xl:right-8 top-10 sm:top-12 w-[160px] h-[160px] sm:w-[210px] sm:h-[210px] xl:w-[250px] xl:h-[250px] z-0 opacity-90"
           style={{
             animation: 'floatSlow 7s ease-in-out infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <ViewportMount>
+          <ViewportMount rootMargin="100px 0px">
             <BerylCap
               background="#030407"
-              size={220}
+              size={190}
               dispersion={50}
-              speed={50}
+              speed={35}
+              advanced={{ hover: 0, grain: 0 }}
               style={{ width: '100%', height: '100%' }}
             />
           </ViewportMount>
         </div>
 
-        {/* Floating Clear Faceted Crystal (Bottom Left) */}
+        {/* 2. Floating Six Chunky Cubes (Top Left) */}
         <div
-          className="hidden lg:block absolute left-2 xl:left-8 bottom-8 xl:bottom-12 w-[230px] h-[250px] xl:w-[280px] xl:h-[310px] z-[5]"
-          style={{
-            animation: 'floatSlowAlt 8.5s ease-in-out infinite',
-            maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
-            WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
-          }}
-        >
-          <ViewportMount>
-            <SingleClearFaceted
-              background="#030407"
-              scale={61}
-              facets={6}
-              dispersion={79}
-              light={92}
-              speed={50}
-              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
-            />
-          </ViewportMount>
-        </div>
-
-        {/* Floating Six Chunky Cubes (Upper Left) */}
-        <div
-          className="hidden lg:block absolute left-4 xl:left-12 top-20 xl:top-24 w-[210px] h-[210px] xl:w-[250px] xl:h-[250px] z-[5]"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-8 sm:left-2 xl:left-10 top-14 sm:top-16 w-[155px] h-[155px] sm:w-[200px] sm:h-[200px] xl:w-[240px] xl:h-[240px] z-0 opacity-90"
           style={{
             animation: 'floatSlow 7.8s ease-in-out 1.2s infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <ViewportMount>
+          <ViewportMount rootMargin="100px 0px">
             <SixChunkyCubes
               background="#030407"
-              scale={78}
+              scale={76}
               spread={55}
-              speed={50}
+              speed={40}
               iridescence={100}
+              advanced={{ renderScale: 85 }}
               style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
             />
           </ViewportMount>
         </div>
 
-        {/* Floating Prism Glass Dodecahedron (Mid Right) */}
+        {/* 3. Floating Morphing Glass Torus (Mid Left) */}
         <div
-          className="hidden lg:block absolute right-4 xl:right-14 top-[42%] w-[195px] h-[195px] xl:w-[235px] xl:h-[235px] z-[5]"
-          style={{
-            animation: 'floatSlowAlt 6.8s ease-in-out 0.6s infinite',
-          }}
-        >
-          <ViewportMount>
-            <PeridotCore
-              background="transparent"
-              scale={115}
-              speed={5}
-              style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
-            />
-          </ViewportMount>
-        </div>
-
-        {/* Floating Transparent Glass Cube (Bottom Right) */}
-        <div
-          className="hidden lg:block absolute right-3 xl:right-10 bottom-6 xl:bottom-10 w-[205px] h-[205px] xl:w-[245px] xl:h-[245px] z-[5]"
-          style={{
-            animation: 'floatSlowAlt 7.4s ease-in-out 1.5s infinite',
-            maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
-            WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
-          }}
-        >
-          <ViewportMount>
-            <TransparentGlassCube
-              background="#030407"
-              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
-            />
-          </ViewportMount>
-        </div>
-
-        {/* Floating Morphing Glass Torus (Mid Left) */}
-        <div
-          className="hidden lg:block absolute left-3 xl:left-10 top-[44%] w-[220px] h-[200px] xl:w-[270px] xl:h-[240px] z-[5]"
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-10 sm:left-2 xl:left-8 top-[44%] w-[175px] h-[155px] sm:w-[220px] sm:h-[195px] xl:w-[260px] xl:h-[230px] z-0 opacity-90"
           style={{
             animation: 'floatSlow 9.2s ease-in-out 2s infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
             WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
           }}
         >
-          <ViewportMount>
+          <ViewportMount rootMargin="100px 0px">
             <MorphingGlassTorus
               background="#030407"
-              speed={70}
+              speed={55}
               scale={80}
-              morph={41}
+              morph={38}
               iridescence={70}
-              reflection={20}
+              reflection={15}
+              advanced={{ quality: 80 }}
+              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
+        </div>
+
+        {/* 4. Floating Prism Glass Dodecahedron (Mid Right) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 sm:right-3 xl:right-12 top-[43%] w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] xl:w-[225px] xl:h-[225px] z-0 opacity-90"
+          style={{
+            animation: 'floatSlowAlt 6.8s ease-in-out 0.6s infinite',
+            maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
+          }}
+        >
+          <ViewportMount rootMargin="100px 0px">
+            <PeridotCore
+              background="#030407"
+              scale={110}
+              speed={4}
+              advanced={{ bounces: 5, streaks: 0 }}
+              style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
+            />
+          </ViewportMount>
+        </div>
+
+        {/* 5. Floating Clear Faceted Crystal (Bottom Left) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-8 sm:left-2 xl:left-8 bottom-8 sm:bottom-10 w-[165px] h-[180px] sm:w-[215px] sm:h-[235px] xl:w-[255px] xl:h-[280px] z-0 opacity-90"
+          style={{
+            animation: 'floatSlowAlt 8.5s ease-in-out infinite',
+            maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
+          }}
+        >
+          <ViewportMount rootMargin="100px 0px">
+            <SingleClearFaceted
+              background="#030407"
+              scale={61}
+              facets={6}
+              dispersion={75}
+              light={90}
+              speed={40}
+              advanced={{ bounces: 3, grain: 0 }}
+              style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
+            />
+          </ViewportMount>
+        </div>
+
+        {/* 6. Floating Transparent Glass Cube (Bottom Right) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 sm:right-3 xl:right-10 bottom-6 sm:bottom-8 w-[160px] h-[160px] sm:w-[205px] sm:h-[205px] xl:w-[240px] xl:h-[240px] z-0 opacity-90"
+          style={{
+            animation: 'floatSlowAlt 7.4s ease-in-out 1.5s infinite',
+            maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
+          }}
+        >
+          <ViewportMount rootMargin="100px 0px">
+            <TransparentGlassCube
+              background="#030407"
+              speed={40}
+              advanced={{ maxPixels: 520, bounces: 4 }}
               style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%' }}
             />
           </ViewportMount>
@@ -1472,7 +1506,7 @@ function HackedAppContent() {
                 return (
                   <div
                     key={col.id}
-                    className="glass-panel rounded-2xl overflow-hidden"
+                    className="rounded-2xl overflow-hidden bg-[#0A0C12]/75 backdrop-blur-xl border border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
                   >
                     <div className="px-5 py-3.5 border-b border-white/15 bg-white/[0.03] flex items-center justify-between">
                       <h3 className="text-sm sm:text-base text-white">{col.heading}</h3>
