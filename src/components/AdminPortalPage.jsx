@@ -39,6 +39,13 @@ import {
   saveTeam,
   TEAM_ACCENT_THEMES,
 } from '../lib/teamStore';
+import {
+  CONTACT_ACCENTS,
+  createContactEntry,
+  loadContacts,
+  resetContacts,
+  saveContacts,
+} from '../lib/contactsStore';
 
 const EMPTY_SPONSOR_FORM = {
   name: '',
@@ -53,10 +60,17 @@ const EMPTY_SPONSOR_FORM = {
 
 const EMPTY_TEAM_FORM = {
   name: '',
+  department: '',
+  email: '',
+  photoInput: '',
+  accentKey: 'cyan',
+};
+
+const EMPTY_CONTACT_FORM = {
+  name: '',
   role: '',
   phone: '',
   email: '',
-  photoInput: '',
   accentKey: 'cyan',
 };
 
@@ -82,6 +96,13 @@ export default function AdminPortalPage() {
   const [teamNotice, setTeamNotice] = useState('');
   const [teamPreviewError, setTeamPreviewError] = useState(false);
   const teamFileInputRef = useRef(null);
+
+  // Contacts & Partnerships state
+  const [contactsData, setContactsData] = useState(() => loadContacts());
+  const [contactHeadingInput, setContactHeadingInput] = useState(() => loadContacts().heading);
+  const [contactForm, setContactForm] = useState(EMPTY_CONTACT_FORM);
+  const [editingContactId, setEditingContactId] = useState(null);
+  const [contactNotice, setContactNotice] = useState('');
 
   useEffect(() => {
     document.title = 'Admin Portal — HACKED 5.0';
@@ -218,8 +239,8 @@ export default function AdminPortalPage() {
   // ── Core Team handlers ─────────────────────────────────────────────────────
   const handleSubmitTeam = (e) => {
     e.preventDefault();
-    if (!teamForm.name.trim() || !teamForm.role.trim()) {
-      setTeamNotice('Please enter both Full Name and Role.');
+    if (!teamForm.name.trim() || !teamForm.department.trim()) {
+      setTeamNotice('Please enter both Full Name and Department.');
       return;
     }
 
@@ -229,9 +250,8 @@ export default function AdminPortalPage() {
     const nextMember = {
       id: editingTeamId || `member-${Date.now().toString(36)}`,
       name: teamForm.name.trim(),
-      role: teamForm.role.trim(),
-      phone: teamForm.phone.trim(),
-      phoneHref: buildPhoneHref(teamForm.phone.trim()),
+      department: teamForm.department.trim(),
+      role: teamForm.department.trim(),
       email: teamForm.email.trim(),
       photo: resolvedTeamPhoto,
       initials: computeInitials(teamForm.name.trim()),
@@ -262,8 +282,7 @@ export default function AdminPortalPage() {
     setEditingTeamId(member.id);
     setTeamForm({
       name: member.name || '',
-      role: member.role || '',
-      phone: member.phone || '',
+      department: member.department || member.role || '',
       email: member.email || '',
       photoInput: member.photo || '',
       accentKey: member.accentKey || 'cyan',
@@ -306,6 +325,97 @@ export default function AdminPortalPage() {
     if (!file) return;
     setTeamForm((f) => ({ ...f, photoInput: `/team/${file.name}` }));
     e.target.value = '';
+  };
+
+  // ── Contact Us & Partnerships handlers ─────────────────────────────────────
+  const handleSaveContactHeading = (e) => {
+    e.preventDefault();
+    const trimmed = contactHeadingInput.trim();
+    if (!trimmed) return;
+    const nextData = { ...contactsData, heading: trimmed };
+    setContactsData(nextData);
+    saveContacts(nextData);
+    setContactNotice('Updated Contact Us heading — live site synced.');
+  };
+
+  const handleSubmitContact = (e) => {
+    e.preventDefault();
+    if (!contactForm.name.trim() || !contactForm.role.trim()) {
+      setContactNotice('Please enter both Name and Role.');
+      return;
+    }
+
+    const nextEntry = createContactEntry({
+      id: editingContactId,
+      ...contactForm,
+    });
+
+    const updatedContacts = editingContactId
+      ? contactsData.contacts.map((c) => (c.id === editingContactId ? nextEntry : c))
+      : [...contactsData.contacts, nextEntry];
+
+    const nextData = { ...contactsData, contacts: updatedContacts };
+    setContactsData(nextData);
+    saveContacts(nextData);
+
+    const accentCycle = ['cyan', 'pink', 'amber', 'emerald'];
+    setContactForm({
+      ...EMPTY_CONTACT_FORM,
+      accentKey: accentCycle[updatedContacts.length % accentCycle.length],
+    });
+    setEditingContactId(null);
+    setContactNotice(
+      editingContactId
+        ? `Updated "${nextEntry.name}" — live site synced.`
+        : `Added "${nextEntry.name}" to Contact Us & Partnerships.`
+    );
+  };
+
+  const handleEditContact = (contact) => {
+    setEditingContactId(contact.id);
+    setContactForm({
+      name: contact.name || '',
+      role: contact.role || '',
+      phone: contact.phone || '',
+      email: contact.email || '',
+      accentKey: contact.accentKey || 'cyan',
+    });
+    setContactNotice('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleDeleteContact = (id) => {
+    const nextData = {
+      ...contactsData,
+      contacts: contactsData.contacts.filter((c) => c.id !== id),
+    };
+    setContactsData(nextData);
+    saveContacts(nextData);
+    if (editingContactId === id) {
+      setEditingContactId(null);
+      setContactForm(EMPTY_CONTACT_FORM);
+    }
+    setContactNotice('Contact removed — live site synced.');
+  };
+
+  const handleMoveContact = (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= contactsData.contacts.length) return;
+    const updated = [...contactsData.contacts];
+    [updated[index], updated[target]] = [updated[target], updated[index]];
+    const nextData = { ...contactsData, contacts: updated };
+    setContactsData(nextData);
+    saveContacts(nextData);
+    setContactNotice('Updated contact display order — live site synced.');
+  };
+
+  const handleResetContacts = () => {
+    const defaults = resetContacts();
+    setContactsData(defaults);
+    setContactHeadingInput(defaults.heading);
+    setEditingContactId(null);
+    setContactForm(EMPTY_CONTACT_FORM);
+    setContactNotice('Restored default Contact Us & Partnerships.');
   };
 
   const liveSiteUrl = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
@@ -399,7 +509,7 @@ export default function AdminPortalPage() {
 
           <div className="flex items-center gap-2.5">
             <a
-              href={`${liveSiteUrl}#${activeTab === 'team' ? 'teams' : 'sponsors'}`}
+              href={`${liveSiteUrl}#${activeTab === 'team' ? 'teams' : activeTab === 'contacts' ? 'contact' : 'sponsors'}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors"
@@ -443,6 +553,18 @@ export default function AdminPortalPage() {
           >
             <Users className="size-3.5" />
             <span>Core Organizing Team ({team.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('contacts')}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all ${
+              activeTab === 'contacts'
+                ? 'bg-white text-[#030407]'
+                : 'border border-white/15 bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08]'
+            }`}
+          >
+            <Phone className="size-3.5" />
+            <span>Contact Us &amp; Partnerships ({contactsData.contacts.length})</span>
           </button>
         </div>
       </header>
@@ -772,7 +894,7 @@ export default function AdminPortalPage() {
               </div>
             </section>
           </>
-        ) : (
+        ) : activeTab === 'team' ? (
           <>
             {/* MODULE 02: Core Organizing Team Manager */}
             <section className="rounded-2xl bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 shadow-[0_20px_55px_rgba(0,0,0,0.7)] overflow-hidden">
@@ -827,44 +949,30 @@ export default function AdminPortalPage() {
                       </div>
                       <div>
                         <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
-                          Role / Position *
+                          Department / Category *
                         </label>
                         <input
                           type="text"
                           required
-                          value={teamForm.role}
-                          onChange={(e) => setTeamForm((f) => ({ ...f, role: e.target.value }))}
-                          placeholder="e.g. Sponsorship POC, Tech Lead"
+                          value={teamForm.department}
+                          onChange={(e) => setTeamForm((f) => ({ ...f, department: e.target.value }))}
+                          placeholder="e.g. Event Leads, Marketing, Technical"
                           className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
-                          Phone Number
-                        </label>
-                        <input
-                          type="tel"
-                          value={teamForm.phone}
-                          onChange={(e) => setTeamForm((f) => ({ ...f, phone: e.target.value }))}
-                          placeholder="+91 95576 87953"
-                          className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
-                        />
-                      </div>
-                      <div>
-                        <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
-                          Email Address
-                        </label>
-                        <input
-                          type="email"
-                          value={teamForm.email}
-                          onChange={(e) => setTeamForm((f) => ({ ...f, email: e.target.value }))}
-                          placeholder="name@bmu.edu.in"
-                          className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
-                        />
-                      </div>
+                    <div>
+                      <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        value={teamForm.email}
+                        onChange={(e) => setTeamForm((f) => ({ ...f, email: e.target.value }))}
+                        placeholder="name@bmu.edu.in"
+                        className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
+                      />
                     </div>
 
                     {/* Image Path in public/team/ Folder */}
@@ -962,7 +1070,7 @@ export default function AdminPortalPage() {
                       <span
                         className={`px-3 py-1 rounded-full border font-mono-code text-[11px] uppercase tracking-widest mb-2 ${activeTeamTheme.badge}`}
                       >
-                        {teamForm.role || 'Role / Position'}
+                        {teamForm.department || 'Department'}
                       </span>
                       <h3 className="font-cinzel text-xl font-bold text-white uppercase tracking-wide">
                         {teamForm.name || 'Member Name'}
@@ -971,11 +1079,7 @@ export default function AdminPortalPage() {
                         BML Munjal University
                       </p>
 
-                      <div className="w-full space-y-2 pt-4 border-t border-white/10 text-xs font-mono-code text-slate-300">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <Phone className="size-3.5 text-slate-400" />
-                          <span>{teamForm.phone || '+91 00000 00000'}</span>
-                        </div>
+                      <div className="w-full pt-4 border-t border-white/10 text-xs font-mono-code text-slate-300">
                         <div className="flex items-center justify-center gap-1.5 truncate">
                           <Mail className="size-3.5 text-slate-400 shrink-0" />
                           <span className="truncate">{teamForm.email || 'member@bmu.edu.in'}</span>
@@ -1041,11 +1145,11 @@ export default function AdminPortalPage() {
                       </div>
                       <div className="min-w-0">
                         <span className="font-mono-code text-[10px] uppercase tracking-[0.18em] text-[#5CE1E6] block">
-                          #{idx + 1} • {member.role}
+                          #{idx + 1} • {member.department || member.role}
                         </span>
                         <h3 className="text-base font-semibold text-white truncate">{member.name}</h3>
                         <p className="font-mono-code text-[11px] text-slate-400 truncate">
-                          {member.photo || 'Initials avatar'}
+                          {member.email || member.photo || 'Initials avatar'}
                         </p>
                       </div>
                     </div>
@@ -1082,6 +1186,278 @@ export default function AdminPortalPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteTeam(member.id)}
+                        className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20 transition-colors"
+                      >
+                        <Trash2 className="size-3.5" />
+                        <span className="hidden sm:inline">Delete</span>
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </>
+        ) : (
+          <>
+            {/* MODULE 03: Contact Us & Partnerships Manager */}
+            <section className="rounded-2xl bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 shadow-[0_20px_55px_rgba(0,0,0,0.7)] overflow-hidden">
+              <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent" />
+              <div className="p-6 sm:p-8 space-y-8">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-emerald-400 block mb-1">
+                      // MODULE 03 — CONTACT US &amp; PARTNERSHIPS
+                    </span>
+                    <h2 className="font-cinzel text-2xl sm:text-3xl font-bold tracking-[0.1em] uppercase text-white">
+                      {editingContactId ? 'Edit Contact Card' : 'Manage Contact Us & Partnerships'}
+                    </h2>
+                  </div>
+
+                  {editingContactId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingContactId(null);
+                        setContactForm(EMPTY_CONTACT_FORM);
+                      }}
+                      className="rounded-full border border-white/15 px-4 py-1.5 text-xs text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                {contactNotice && (
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-300">
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    <span>{contactNotice}</span>
+                  </div>
+                )}
+
+                {/* Section Prompt Heading Editor */}
+                <form
+                  onSubmit={handleSaveContactHeading}
+                  className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col sm:flex-row sm:items-end gap-3"
+                >
+                  <div className="flex-1">
+                    <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
+                      Footer Heading Prompt
+                    </label>
+                    <input
+                      type="text"
+                      value={contactHeadingInput}
+                      onChange={(e) => setContactHeadingInput(e.target.value)}
+                      placeholder="For any queries or updates, feel free to contact us at :"
+                      className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-xs font-semibold tracking-wider uppercase text-white hover:bg-white hover:text-[#030407] transition-colors shrink-0"
+                  >
+                    Save Heading
+                  </button>
+                </form>
+
+                {/* Add / Edit Contact Card Form + Live Preview */}
+                <form onSubmit={handleSubmitContact} className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.9fr] gap-8">
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
+                          Full Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={contactForm.name}
+                          onChange={(e) => setContactForm((f) => ({ ...f, name: e.target.value }))}
+                          placeholder="e.g. Vedansh Mer"
+                          className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
+                          Role / Designation *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={contactForm.role}
+                          onChange={(e) => setContactForm((f) => ({ ...f, role: e.target.value }))}
+                          placeholder="e.g. Sponsorship POC"
+                          className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
+                          Phone Number
+                        </label>
+                        <input
+                          type="tel"
+                          value={contactForm.phone}
+                          onChange={(e) => setContactForm((f) => ({ ...f, phone: e.target.value }))}
+                          placeholder="+91 9557687953"
+                          className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-1.5">
+                          Email Address
+                        </label>
+                        <input
+                          type="email"
+                          value={contactForm.email}
+                          onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value }))}
+                          placeholder="name@bmu.edu.in"
+                          className="w-full rounded-xl bg-white/[0.04] border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5CE1E6]/70"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block font-mono-code text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-2">
+                        Role Accent Color
+                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        {Object.entries(CONTACT_ACCENTS).map(([key, cfg]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setContactForm((f) => ({ ...f, accentKey: key }))}
+                            className={`rounded-full px-4 py-1.5 text-xs font-mono-code uppercase tracking-wider border transition-all ${
+                              contactForm.accentKey === key
+                                ? `${cfg.pill} ring-1 ring-white/30`
+                                : 'border-white/15 bg-white/[0.03] text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            {cfg.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-[#030407] px-6 py-3 text-xs font-bold tracking-[0.16em] uppercase hover:bg-[#5CE1E6] transition-colors"
+                    >
+                      <Plus className="size-4" />
+                      <span>{editingContactId ? 'Save Contact Changes' : 'Add Contact Card'}</span>
+                    </button>
+                  </div>
+
+                  {/* Live Contact Card Preview */}
+                  <div className="rounded-2xl border border-white/15 bg-[#05070C] p-5 flex flex-col justify-between">
+                    <div>
+                      <span className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-500 block mb-4">
+                        LIVE CONTACT CARD PREVIEW
+                      </span>
+
+                      <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-5 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="font-cinzel text-base text-white tracking-wider uppercase">
+                            {contactForm.name || 'Contact Name'}
+                          </div>
+                          <div
+                            className={`font-mono-code text-[10px] tracking-[0.2em] uppercase mt-0.5 ${
+                              (CONTACT_ACCENTS[contactForm.accentKey] || CONTACT_ACCENTS.cyan).className
+                            }`}
+                          >
+                            ({contactForm.role || 'Role / Designation'})
+                          </div>
+                        </div>
+                        <div className="space-y-1.5 pt-2.5 border-t border-white/10 font-mono-code text-[11px]">
+                          <div className="flex items-center gap-1.5 text-slate-200">
+                            <Phone className="size-3.5 shrink-0 text-slate-400" />
+                            <span>{contactForm.phone || '+91 0000000000'}</span>
+                          </div>
+                          <div className="text-slate-400 truncate">
+                            {contactForm.email || 'contact@bmu.edu.in'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="mt-6 pt-3 border-t border-white/10 font-mono-code text-[10px] text-slate-500">
+                      Syncs live to the footer &ldquo;// CONTACT US &amp; PARTNERSHIPS&rdquo; section and burger menu.
+                    </p>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            {/* Active Contact Cards List */}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-cinzel text-xl sm:text-2xl font-bold tracking-[0.12em] uppercase text-white">
+                    Contact Us &amp; Partnerships ({contactsData.contacts.length})
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Displayed in the footer &amp; burger menu Organizers &amp; Contacts list.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetContacts}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors"
+                >
+                  <RotateCcw className="size-3.5" />
+                  <span>Reset to Default</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {contactsData.contacts.map((contact, idx) => (
+                  <article
+                    key={contact.id || contact.email}
+                    className="rounded-2xl border border-white/15 bg-[#0A0C12]/80 p-5 flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <span className={`font-mono-code text-[10px] uppercase tracking-[0.18em] block ${contact.accent || 'text-[#5CE1E6]'}`}>
+                        #{idx + 1} • ({contact.role})
+                      </span>
+                      <h3 className="text-base font-semibold text-white truncate">{contact.name}</h3>
+                      <p className="font-mono-code text-[11px] text-slate-400 truncate mt-0.5">
+                        {contact.phone} {contact.email ? `• ${contact.email}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveContact(idx, -1)}
+                        disabled={idx === 0}
+                        aria-label={`Move ${contact.name} up`}
+                        title="Move up"
+                        className="grid size-8 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                      >
+                        <ArrowUp className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveContact(idx, 1)}
+                        disabled={idx === contactsData.contacts.length - 1}
+                        aria-label={`Move ${contact.name} down`}
+                        title="Move down"
+                        className="grid size-8 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                      >
+                        <ArrowDown className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleEditContact(contact)}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10 transition-colors"
+                      >
+                        <Pencil className="size-3.5" />
+                        <span className="hidden sm:inline">Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteContact(contact.id)}
                         className="inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20 transition-colors"
                       >
                         <Trash2 className="size-3.5" />

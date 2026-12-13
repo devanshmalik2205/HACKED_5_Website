@@ -1,6 +1,6 @@
 import { toGoogleDriveImageUrl } from './sponsorsStore';
 
-export const TEAM_STORAGE_KEY = 'hacked5_core_team_v1';
+export const TEAM_STORAGE_KEY = 'hacked5_core_team_v2';
 export const TEAM_UPDATED_EVENT = 'hacked5:team-updated';
 
 export const TEAM_ACCENT_THEMES = {
@@ -24,45 +24,6 @@ export const TEAM_ACCENT_THEMES = {
   },
 };
 
-export const DEFAULT_TEAM = [
-  {
-    id: 'devansh-malik',
-    name: 'Devansh Malik',
-    role: 'President',
-    phone: '+91 94161 02626',
-    phoneHref: 'tel:+919416102626',
-    email: 'devansh.malik.24cse@bmu.edu.in',
-    photo: '/team/devansh.jpg',
-    initials: 'DM',
-    accentKey: 'cyan',
-    ...TEAM_ACCENT_THEMES.cyan,
-  },
-  {
-    id: 'janya-sharma',
-    name: 'Janya Sharma',
-    role: 'Vice-President',
-    phone: '+91 96953 30044',
-    phoneHref: 'tel:+919695330044',
-    email: 'janya.sharma.25cse@bmu.edu.in',
-    photo: '/team/janya.jpg',
-    initials: 'JS',
-    accentKey: 'pink',
-    ...TEAM_ACCENT_THEMES.pink,
-  },
-  {
-    id: 'rishita-roy',
-    name: 'Rishita Roy',
-    role: 'Sponsorship Lead',
-    phone: '+91 70043 87049',
-    phoneHref: 'tel:+917004387049',
-    email: 'rishita.roy.25cse@bmu.edu.in',
-    photo: '/team/rishita.jpg',
-    initials: 'RR',
-    accentKey: 'amber',
-    ...TEAM_ACCENT_THEMES.amber,
-  },
-];
-
 export function computeInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return 'TM';
@@ -74,6 +35,40 @@ export function buildPhoneHref(phone = '') {
   const digits = String(phone).replace(/[^+\d]/g, '');
   return digits ? `tel:${digits}` : '';
 }
+
+function makeMember(id, department, name, email, photoFile, accentKey) {
+  const theme = TEAM_ACCENT_THEMES[accentKey] || TEAM_ACCENT_THEMES.cyan;
+  return {
+    id,
+    department,
+    role: department,
+    name,
+    email,
+    photo: photoFile ? `/team/${photoFile}` : '',
+    initials: computeInitials(name),
+    accentKey,
+    ...theme,
+  };
+}
+
+export const DEFAULT_TEAM = [
+  makeMember('devansh-malik', 'Event Leads', 'Devansh Malik', 'devansh.malik.24cse@bmu.edu.in', 'devansh.jpg', 'cyan'),
+  makeMember('janya-sharma', 'Event Leads', 'Janya Sharma', 'janya.sharma.25cse@bmu.edu.in', 'janya.jpg', 'pink'),
+  makeMember('rishita-roy', 'Marketing', 'Rishita Roy', 'rishita.roy.25cse@bmu.edu.in', 'rishita.jpg', 'amber'),
+  makeMember('taksh-yadav', 'Marketing', 'Taksh Yadav', 'taksh.yadav.25cse@bmu.edu.in', 'taksh.jpg', 'cyan'),
+  makeMember('vedansh-mer', 'Sponsorship', 'Vedansh Mer', 'vedansh.mer.25cse@bmu.edu.in', 'vedansh.jpg', 'pink'),
+  makeMember('bhavika-bansal', 'Entry Management', 'Bhavika Bansal', 'bhavika.bansal.25cse@bmu.edu.in', 'bhavika.jpg', 'amber'),
+  makeMember('gyanesh-kumar-nayak', 'Technical', 'Gyanesh Kumar Nayak', 'gyaneshkumar.nayak.24cse@bmu.edu.in', 'gyanesh.jpg', 'cyan'),
+  makeMember('shubhi-vajpayee', 'Social Media And Coverage', 'Shubhi Vajpayee', 'shubhi.vajpayee.25cse@bmu.edu.in', 'shubhi.jpg', 'pink'),
+  makeMember('anushka', 'Design', 'Anushka', 'anushka.25cse@bmu.edu.in', 'anushka.jpg', 'amber'),
+  makeMember('akshita-setia', 'Design', 'Akshita Setia', 'akshita.setia.25cse@bmu.edu.in', 'akshita.jpg', 'cyan'),
+  makeMember('harsh-chahal', 'Content', 'Harsh Chahal', 'harsh.chahal.25cse@bmu.edu.in', 'harsh-chahal.jpg', 'pink'),
+  makeMember('vaibhav-jangra', 'Operations', 'Vaibhav Jangra', 'vaibhav.jangra.25cse@bmu.edu.in', 'vaibhav.jpg', 'amber'),
+  makeMember('tapesh-jaat', 'Operations', 'Tapesh Jaat', 'tapesh.jaat.25cse@bmu.edu.in', 'tapesh.jpg', 'cyan'),
+  makeMember('harsh-uppal', 'Video Editing', 'Harsh Uppal', 'harsh.uppal.25cse@bmu.edu.in', 'harsh-uppal.jpg', 'pink'),
+  makeMember('hardik', 'Treasurer', 'Hardik', 'hardik.24cse@bmu.edu.in', 'hardik.jpg', 'amber'),
+  makeMember('sneha-jangra', 'Judges & PR', 'Sneha Jangra', 'sneha.jangra.25cse@bmu.edu.in', 'sneha.jpg', 'cyan'),
+];
 
 /**
  * Resolves a team member image input:
@@ -90,7 +85,6 @@ export function resolveTeamPhotoPath(rawInput = '') {
     return toGoogleDriveImageUrl(value);
   }
 
-  // Normalize Windows backslashes and strip leading "public/"
   const normalized = value.replace(/\\/g, '/').replace(/^\/?public\//i, '/');
   if (normalized.startsWith('/')) {
     return normalized;

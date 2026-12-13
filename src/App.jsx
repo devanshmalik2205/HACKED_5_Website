@@ -9,7 +9,8 @@ import PeridotCore from './components/originkit/ui/prism-glass-dodecahedron';
 import MorphingGlassTorus from './components/originkit/ui/morphing-glass-torus';
 import TransparentGlassCube from './components/originkit/ui/transparent-glass-cube';
 import AmyChatbot from './components/AmyChatbot';
-import LiquidGlassCluster from './components/originkit/ui/glass-icon';
+import { TeamGlassProvider, TeamGlassMirror } from './components/TeamGlassPool';
+import TeamMemberLightbox from './components/TeamMemberLightbox';
 import PreListingModal from './components/PreListingModal';
 import AdminPortalModal from './components/AdminPortalModal';
 import AdminPortalPage from './components/AdminPortalPage';
@@ -19,10 +20,16 @@ import {
   SPONSORS_UPDATED_EVENT,
 } from './lib/sponsorsStore';
 import {
+  computeInitials,
   loadTeam,
   TEAM_STORAGE_KEY,
   TEAM_UPDATED_EVENT,
 } from './lib/teamStore';
+import {
+  CONTACTS_STORAGE_KEY,
+  CONTACTS_UPDATED_EVENT,
+  loadContacts,
+} from './lib/contactsStore';
 import ProfileDropdown from './components/kokonutui/profile-dropdown';
 import {
   Home as HomeIcon,
@@ -444,21 +451,28 @@ function HackedAppContent() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [currentSponsors, setCurrentSponsors] = useState(() => loadSponsors());
   const [coreTeam, setCoreTeam] = useState(() => loadTeam());
+  const [teamCategoryFilter, setTeamCategoryFilter] = useState('All');
+  const [selectedTeamIndex, setSelectedTeamIndex] = useState(null);
+  const [contactData, setContactData] = useState(() => loadContacts());
 
   useEffect(() => {
     const syncSponsors = () => setCurrentSponsors(loadSponsors());
     const syncTeam = () => setCoreTeam(loadTeam());
+    const syncContacts = () => setContactData(loadContacts());
     const onStorage = (e) => {
       if (e.key === SPONSORS_STORAGE_KEY) syncSponsors();
       if (e.key === TEAM_STORAGE_KEY) syncTeam();
+      if (e.key === CONTACTS_STORAGE_KEY) syncContacts();
     };
     window.addEventListener('storage', onStorage);
     window.addEventListener(SPONSORS_UPDATED_EVENT, syncSponsors);
     window.addEventListener(TEAM_UPDATED_EVENT, syncTeam);
+    window.addEventListener(CONTACTS_UPDATED_EVENT, syncContacts);
     return () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener(SPONSORS_UPDATED_EVENT, syncSponsors);
       window.removeEventListener(TEAM_UPDATED_EVENT, syncTeam);
+      window.removeEventListener(CONTACTS_UPDATED_EVENT, syncContacts);
     };
   }, []);
   const [openScheduleRows, setOpenScheduleRows] = useState({});
@@ -864,6 +878,15 @@ function HackedAppContent() {
         >
           <Icons.Instagram className="w-5 h-5" />
         </a>
+        <span className="w-5 h-px bg-white/15" aria-hidden="true" />
+        <a
+          href={`mailto:${ASSETS.socials.email}`}
+          aria-label="Email Hacked 5.0 (hacked@bmu.edu.in)"
+          title={ASSETS.socials.email}
+          className="p-2 rounded-xl text-white hover:bg-white/[0.08] hover:scale-110 transition-all"
+        >
+          <Icons.Mail className="w-5 h-5" />
+        </a>
       </aside>
 
       {/* =====================================================================
@@ -940,30 +963,12 @@ function HackedAppContent() {
                   initials: 'H5',
                   plan: 'LIVE',
                 },
-                {
-                  id: 'devansh',
-                  name: 'Devansh Malik',
-                  email: 'President • +91 9416102626',
-                  initials: 'DM',
-                },
-                {
-                  id: 'janya',
-                  name: 'Janya Sharma',
-                  email: 'Vice-President • +91 9695330044',
-                  initials: 'JS',
-                },
-                {
-                  id: 'rishita',
-                  name: 'Rishita Roy',
-                  email: 'Sponsorship Lead • +91 7004387049',
-                  initials: 'RR',
-                },
-                {
-                  id: 'vedansh',
-                  name: 'Vedansh Mer',
-                  email: 'Sponsorship POC • +91 9557687953',
-                  initials: 'VM',
-                },
+                ...contactData.contacts.map((c) => ({
+                  id: c.id,
+                  name: c.name,
+                  email: c.phone ? `${c.role} • ${c.phone}` : c.role,
+                  initials: computeInitials(c.name),
+                })),
               ]}
               onAccountChange={(acc) => {
                 if (acc.id !== 'hacked5') {
@@ -1836,80 +1841,136 @@ function HackedAppContent() {
       <div className="prism-divider" />
 
       {/* =====================================================================
-          SECTION 6: CORE ORGANIZING TEAM
+          SECTION 6: CORE ORGANIZING TEAM (4-PER-ROW CENTERED + CATEGORY FILTER)
       ====================================================================== */}
-      <section id="teams" className="py-20 sm:py-28 px-4 sm:px-8 relative">
-        <div data-reveal className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
+      <section id="teams" className="py-16 sm:py-24 px-4 sm:px-8 relative">
+        <div data-reveal className="max-w-7xl mx-auto">
+          <div className="text-center mb-8 sm:mb-10">
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
               // DIMENSION 05 — COMMAND CREW
             </span>
-            <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase mb-4">
+            <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase mb-3">
               Core Organizing Team
             </h2>
             <p className="max-w-xl mx-auto text-slate-400 text-sm sm:text-base">
-              Reach out directly to the student leadership orchestrating Hacked 5.0 at BML Munjal University.
+              Meet the department leads orchestrating Hacked 5.0 at BML Munjal University.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-            {coreTeam.map((member, index) => (
-                <article key={member.id || member.name} className="team-card">
-                  <div className="team-glass" aria-hidden="true">
-                    <ViewportMount>
-                      <LiquidGlassCluster
-                        background="#060810"
-                        shape="Torus"
-                        size={56}
-                        depth={30}
-                        speed={55}
-                        direction={index % 2 === 0 ? 'Clockwise' : 'Counterclockwise'}
-                        backdrop={{ type: 'None' }}
-                        glass={{ tint: ['#5CE1E6', '#FF4D8D', '#FFB347'][index % 3], chromatic: 75, frost: 18 }}
-                        orient={{ angleX: 30 + index * 18, angleY: index * 25, angleZ: 0, offsetX: 0, offsetY: 0 }}
-                        style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%', touchAction: 'pan-y' }}
-                      />
-                    </ViewportMount>
-                  </div>
-                  <div className="team-card-content">
-                    <TeamAvatar
-                      src={member.photo}
-                      initials={member.initials}
-                      gradientClass={member.gradient}
-                      textClass={member.badge.split(' ').pop()}
-                      alt={member.name}
-                    />
-                    <span
-                      className={`max-w-full px-3 py-1 rounded-full border font-mono-code text-[11px] uppercase tracking-widest mb-2 ${member.badge}`}
-                    >
-                      {member.role}
-                    </span>
-                    <h3 className="font-cinzel text-xl font-bold text-white uppercase tracking-wide">
-                      {member.name}
-                    </h3>
-                    <p className="font-mono-code text-xs text-slate-400 mt-1 mb-5">
-                      BML Munjal University
-                    </p>
+          {(() => {
+            const categories = ['All'];
+            const seenCats = new Set();
+            coreTeam.forEach((member) => {
+              const cat = (member.department || member.role || 'Core Team').trim();
+              if (!seenCats.has(cat)) {
+                seenCats.add(cat);
+                categories.push(cat);
+              }
+            });
 
-                    <div className="w-full space-y-2 pt-4 border-t border-white/10 text-xs font-mono-code">
-                      <a
-                        href={member.phoneHref}
-                        className={`flex items-center justify-center gap-1.5 text-slate-300 transition-colors ${member.hoverText}`}
+            const activeCategory = categories.includes(teamCategoryFilter) ? teamCategoryFilter : 'All';
+            const visibleMembers =
+              activeCategory === 'All'
+                ? coreTeam
+                : coreTeam.filter(
+                    (member) => (member.department || member.role || 'Core Team').trim() === activeCategory
+                  );
+
+            return (
+              <>
+                {/* Department Category Filter Pills */}
+                <div className="flex flex-wrap justify-center gap-2 mb-9">
+                  {categories.map((cat) => {
+                    const isActive = activeCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setTeamCategoryFilter(cat);
+                          setSelectedTeamIndex(null);
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full font-mono-code text-[11px] tracking-wider uppercase transition-all ${
+                          isActive
+                            ? 'bg-white text-[#030407] font-bold shadow-[0_0_18px_rgba(255,255,255,0.25)]'
+                            : 'bg-[#0A0C12]/80 border border-white/15 text-slate-300 hover:text-white hover:border-white/35'
+                        }`}
                       >
-                        <Icons.Phone className="w-3.5 h-3.5" />
-                        <span>{member.phone}</span>
-                      </a>
-                      <a
-                        href={`mailto:${member.email}`}
-                        className="team-email block text-slate-300 hover:text-white transition-colors"
+                        {cat}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Centered 4-Card-Per-Row Layout with Shared OriginKit LiquidGlassCluster Pool */}
+                <TeamGlassProvider>
+                  <div className="flex flex-wrap justify-center gap-4 sm:gap-5">
+                    {visibleMembers.map((member, idx) => (
+                      <article
+                        key={member.id || member.name}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedTeamIndex(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedTeamIndex(idx);
+                          }
+                        }}
+                        aria-label={`Expand ${member.name}'s profile card`}
+                        className="team-card cursor-pointer w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]"
                       >
-                        {member.email}
-                      </a>
-                    </div>
+                        <div className="team-glass" aria-hidden="true">
+                          <TeamGlassMirror variant={idx % 3} flip={idx % 2 === 1} />
+                        </div>
+                        <div className="team-card-content">
+                          <TeamAvatar
+                            src={member.photo}
+                            initials={member.initials}
+                            gradientClass={member.gradient}
+                            textClass={member.badge.split(' ').pop()}
+                            alt={member.name}
+                          />
+                          <span
+                            className={`max-w-full px-2.5 py-0.5 rounded-full border font-mono-code text-[10px] uppercase tracking-wider mb-2 ${member.badge}`}
+                          >
+                            {member.department || member.role}
+                          </span>
+                          <h3 className="font-cinzel text-base sm:text-lg font-bold text-white uppercase tracking-wide leading-snug">
+                            {member.name}
+                          </h3>
+                          <p className="font-mono-code text-[11px] text-slate-400 mt-1 mb-3.5">
+                            BML Munjal University
+                          </p>
+
+                          {member.email && (
+                            <div className="w-full pt-3 border-t border-white/10 text-[11px] font-mono-code">
+                              <a
+                                href={`mailto:${member.email}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="team-email block text-slate-300 hover:text-white transition-colors"
+                                title={member.email}
+                              >
+                                {member.email}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                </article>
-            ))}
-          </div>
+                </TeamGlassProvider>
+
+                {/* Expanded Interactive RippleCard Lightbox */}
+                <TeamMemberLightbox
+                  members={visibleMembers}
+                  activeIndex={selectedTeamIndex}
+                  onChangeIndex={setSelectedTeamIndex}
+                  onClose={() => setSelectedTeamIndex(null)}
+                />
+              </>
+            );
+          })()}
         </div>
       </section>
 
@@ -1953,7 +2014,7 @@ function HackedAppContent() {
                 // CONTACT US &amp; PARTNERSHIPS
               </span>
               <h2 className="text-xl sm:text-2xl text-white">
-                For any queries or updates, feel free to contact us at :
+                {contactData.heading}
               </h2>
             </div>
 
@@ -1983,72 +2044,54 @@ function HackedAppContent() {
                 <Icons.Linkedin className="w-4 h-4 text-white" />
                 <span>LinkedIn</span>
               </a>
+              <a
+                href={`mailto:${ASSETS.socials.email}`}
+                className="flex items-center gap-2.5 px-5 py-2.5 rounded-full glass-panel text-xs font-bold tracking-wider uppercase text-white hover:border-[#5CE1E6]/60 transition-all"
+              >
+                <Icons.Mail className="w-4 h-4 text-white" />
+                <span>{ASSETS.socials.email}</span>
+              </a>
             </div>
           </div>
 
-          {/* 4 Official Contact Cards */}
-          <div className="pointer-events-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-            {[
-              {
-                name: 'Devansh Malik',
-                role: 'President',
-                phone: '+91 9416102626',
-                phoneHref: 'tel:+919416102626',
-                email: 'devansh.malik.24cse@bmu.edu.in',
-                accent: 'text-[#5CE1E6]',
-              },
-              {
-                name: 'Janya Sharma',
-                role: 'Vice-President',
-                phone: '+91 9695330044',
-                phoneHref: 'tel:+919695330044',
-                email: 'janya.sharma.25cse@bmu.edu.in',
-                accent: 'text-[#FF4D8D]',
-              },
-              {
-                name: 'Rishita Roy',
-                role: 'Sponsorship Lead',
-                phone: '+91 7004387049',
-                phoneHref: 'tel:+917004387049',
-                email: 'rishita.roy.25cse@bmu.edu.in',
-                accent: 'text-[#FFB347]',
-              },
-              {
-                name: 'Vedansh Mer',
-                role: 'Sponsorship POC',
-                phone: '+91 9557687953',
-                phoneHref: 'tel:+919557687953',
-                email: 'vedansh.mer.24cse@bmu.edu.in',
-                accent: 'text-emerald-400',
-              },
-            ].map((contact) => (
+          {/* Official Contact Cards (Synced with Admin Portal) */}
+          <div
+            className={`pointer-events-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 ${
+              contactData.contacts.length <= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+            }`}
+          >
+            {contactData.contacts.map((contact) => (
               <div
-                key={contact.email}
+                key={contact.id || contact.email}
                 className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-2.5"
               >
                 <div>
                   <div className="font-cinzel text-sm sm:text-base text-white tracking-wider uppercase">
                     {contact.name}
                   </div>
-                  <div className={`font-mono-code text-[10px] tracking-[0.2em] uppercase mt-0.5 ${contact.accent}`}>
+                  <div className={`font-mono-code text-[10px] tracking-[0.2em] uppercase mt-0.5 ${contact.accent || 'text-[#5CE1E6]'}`}>
                     ({contact.role})
                   </div>
                 </div>
                 <div className="space-y-1.5 pt-2.5 border-t border-white/10 font-mono-code text-[11px]">
-                  <a
-                    href={contact.phoneHref}
-                    className="flex items-center gap-1.5 text-slate-200 hover:text-[#5CE1E6] transition-colors"
-                  >
-                    <Icons.Phone className="w-3.5 h-3.5 shrink-0 text-slate-400" />
-                    <span>{contact.phone}</span>
-                  </a>
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="block text-slate-400 hover:text-white truncate transition-colors"
-                    title={contact.email}
-                  >
-                    {contact.email}
-                  </a>
+                  {contact.phone && (
+                    <a
+                      href={contact.phoneHref || `tel:${contact.phone.replace(/[^+\d]/g, '')}`}
+                      className="flex items-center gap-1.5 text-slate-200 hover:text-[#5CE1E6] transition-colors"
+                    >
+                      <Icons.Phone className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                      <span>{contact.phone}</span>
+                    </a>
+                  )}
+                  {contact.email && (
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="block text-slate-400 hover:text-white truncate transition-colors"
+                      title={contact.email}
+                    >
+                      {contact.email}
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

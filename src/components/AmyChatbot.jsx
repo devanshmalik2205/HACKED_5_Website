@@ -141,7 +141,7 @@ const AMY_TOPICS = {
         id: 'leads',
         label: 'Core Organizing Team',
         reply:
-          'For any queries or updates, reach our leadership directly:\n• Devansh Malik (President): +91 9416102626 • devansh.malik.24cse@bmu.edu.in\n• Janya Sharma (Vice-President): +91 9695330044 • janya.sharma.25cse@bmu.edu.in\n• Rishita Roy (Sponsorship Lead): +91 7004387049 • rishita.roy.25cse@bmu.edu.in\n• Vedansh Mer (Sponsorship POC): +91 9557687953 • vedansh.mer.24cse@bmu.edu.in',
+          'For any queries or updates, reach our leadership directly:\n• Devansh Malik (President): +91 9416102626 • devansh.malik.24cse@bmu.edu.in\n• Janya Sharma (Vice-President): +91 9695330044 • janya.sharma.25cse@bmu.edu.in\n• Vedansh Mer (Sponsorship Lead): +91 9557687953 • vedansh.mer.24cse@bmu.edu.in',
         action: { label: 'Jump to Contact Section', type: 'scroll', target: 'contact' },
       },
       {
