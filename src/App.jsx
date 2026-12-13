@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import LiquidGlassCarousel from './components/originkit/ui/liquid-glass-carousel-custom-style';
 import CorollaGleam from './components/originkit/ui/corolla-gleam';
 import BerylCap from './components/originkit/ui/single-glass-keyboard';
@@ -428,6 +429,9 @@ function HackedAppContent() {
   const [isMobileGallery, setIsMobileGallery] = useState(false);
   const [isLogoDocked, setIsLogoDocked] = useState(false);
   const [isFooterSocialsVisible, setIsFooterSocialsVisible] = useState(false);
+  const [openScheduleRows, setOpenScheduleRows] = useState({});
+  const toggleScheduleRow = (rowKey) =>
+    setOpenScheduleRows((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }));
   const galleryContainerRef = useRef(null);
   const heroLogoRef = useRef(null);
   const footerSocialsRef = useRef(null);
@@ -1464,93 +1468,190 @@ function HackedAppContent() {
         </div>
 
         <div data-reveal className="max-w-5xl mx-auto relative z-10">
-          <div className="text-center mb-14">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center mb-12 sm:mb-14"
+          >
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
               // DIMENSION 02 — CHRONOLOGY
             </span>
             <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase mb-4">
               24-Hour Run of Show
             </h2>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 font-mono-code text-xs">
-              <Icons.Clock className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 font-mono-code text-[11px] sm:text-xs">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-300" />
+              </span>
+              <Icons.Clock className="w-3.5 h-3.5 shrink-0" />
               <span>OFFICIAL DATES: YET TO BE DECIDED • TENTATIVE 24-HOUR FLOW</span>
+            </div>
+          </motion.div>
+
+          {/* Interactive Day Filter with Spring Sliding Pill */}
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-10">
+            <div className="inline-flex flex-wrap justify-center items-center gap-1.5 p-1.5 rounded-full bg-[#0A0C12]/80 backdrop-blur-xl border border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+              {[
+                { id: 'all', label: 'Full 24H Timeline' },
+                { id: 'day1', label: 'Day 01 (Launch)' },
+                { id: 'day2', label: 'Day 02 (Finale)' },
+              ].map((tab) => {
+                const isActive = scheduleFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setScheduleFilter(tab.id)}
+                    className={`relative px-4 sm:px-5 py-2 rounded-full text-xs tracking-wider uppercase transition-colors ${
+                      isActive ? 'text-[#030407] font-bold' : 'text-slate-300 font-semibold hover:text-white'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="scheduleTabPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.35)]"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Interactive Day Filter */}
-          <div className="flex flex-wrap justify-center gap-3 mb-10">
-            {[
-              { id: 'all', label: 'Full 24H Timeline' },
-              { id: 'day1', label: 'Day 01 (Launch)' },
-              { id: 'day2', label: 'Day 02 (Finale)' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setScheduleFilter(tab.id)}
-                className={`px-5 py-2 rounded-full text-xs tracking-wider uppercase transition-all ${
-                  scheduleFilter === tab.id
-                    ? 'bg-white text-[#030407] font-bold'
-                    : 'chromatic-card text-slate-300 font-semibold hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Compact Expandable Details Itinerary (2-Column Day 01 | Day 02) */}
-          <div
+          {/* Animated Frosted-Glass Expandable Itinerary (2-Column Day 01 | Day 02) */}
+          <motion.div
+            layout
+            transition={{ type: 'spring', stiffness: 320, damping: 32 }}
             className={`grid gap-6 sm:gap-8 ${
               scheduleFilter === 'all' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 max-w-2xl mx-auto'
             }`}
           >
-            {[
-              { id: 'day1', heading: 'Day 01 — Launch', tag: 'PRE-HACK TO HOUR 12' },
-              { id: 'day2', heading: 'Day 02 — Finale', tag: 'HOUR 12 TO DEPARTURE' },
-            ]
-              .filter((col) => scheduleFilter === 'all' || scheduleFilter === col.id)
-              .map((col) => {
-                const items = scheduleItems.filter((item) => item.day === col.id);
-                return (
-                  <div
-                    key={col.id}
-                    className="rounded-2xl overflow-hidden bg-[#0A0C12]/85 sm:bg-[#0A0C12]/75 backdrop-blur-xl border border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-                  >
-                    <div className="px-5 py-3.5 border-b border-white/15 bg-white/[0.03] flex items-center justify-between">
-                      <h3 className="text-sm sm:text-base text-white">{col.heading}</h3>
-                      <span className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-400">
-                        {col.tag}
-                      </span>
-                    </div>
+            <AnimatePresence mode="popLayout">
+              {[
+                { id: 'day1', heading: 'Day 01 — Launch', tag: 'PRE-HACK TO HOUR 12' },
+                { id: 'day2', heading: 'Day 02 — Finale', tag: 'HOUR 12 TO DEPARTURE' },
+              ]
+                .filter((col) => scheduleFilter === 'all' || scheduleFilter === col.id)
+                .map((col, colIdx) => {
+                  const items = scheduleItems.filter((item) => item.day === col.id);
+                  return (
+                    <motion.div
+                      key={col.id}
+                      layout
+                      initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                      transition={{ duration: 0.42, delay: colIdx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                      className="relative rounded-2xl overflow-hidden bg-[#0A0C12]/85 sm:bg-[#0A0C12]/75 backdrop-blur-xl border border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
+                    >
+                      {/* Top Prismatic Hairline Accent */}
+                      <div
+                        aria-hidden="true"
+                        className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#5CE1E6]/70 to-transparent opacity-80"
+                      />
 
-                    <div className="divide-y divide-white/10">
-                      {items.map((item, idx) => (
-                        <details key={idx} className="group">
-                          <summary className="list-none cursor-pointer px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors [&::-webkit-details-marker]:hidden">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3.5 min-w-0">
-                              <span
-                                className={`font-mono-code text-[10px] sm:text-[11px] font-bold tracking-wider uppercase sm:w-[126px] shrink-0 ${item.accent}`}
+                      <div className="px-5 py-3.5 border-b border-white/15 bg-white/[0.03] flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <span className="h-2 w-2 rounded-full bg-[#5CE1E6] shadow-[0_0_10px_#5CE1E6]" />
+                          <h3 className="text-sm sm:text-base text-white">{col.heading}</h3>
+                        </div>
+                        <span className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-400">
+                          {col.tag}
+                        </span>
+                      </div>
+
+                      <div className="divide-y divide-white/10">
+                        {items.map((item, idx) => {
+                          const rowKey = `${col.id}-${idx}`;
+                          const isOpen = !!openScheduleRows[rowKey];
+                          return (
+                            <motion.div
+                              key={rowKey}
+                              initial={{ opacity: 0, x: -12 }}
+                              whileInView={{ opacity: 1, x: 0 }}
+                              viewport={{ once: true, amount: 0.1 }}
+                              transition={{
+                                duration: 0.38,
+                                delay: idx * 0.04,
+                                ease: [0.16, 1, 0.3, 1],
+                              }}
+                              className={`relative transition-colors ${
+                                isOpen ? 'bg-white/[0.04]' : 'hover:bg-white/[0.035]'
+                              }`}
+                            >
+                              {/* Left active indicator bar */}
+                              <motion.span
+                                aria-hidden="true"
+                                initial={false}
+                                animate={{
+                                  scaleY: isOpen ? 1 : 0,
+                                  opacity: isOpen ? 1 : 0,
+                                }}
+                                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                                className="absolute left-0 top-1.5 bottom-1.5 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#5CE1E6] via-[#FF4D8D] to-[#FFB347]"
+                              />
+
+                              <button
+                                type="button"
+                                onClick={() => toggleScheduleRow(rowKey)}
+                                aria-expanded={isOpen}
+                                className="w-full text-left cursor-pointer px-4 sm:px-5 py-3 flex items-center justify-between gap-3 group"
                               >
-                                {item.time}
-                              </span>
-                              <span className="text-xs sm:text-sm font-medium text-slate-100 group-open:text-[#5CE1E6] transition-colors">
-                                {item.title}
-                              </span>
-                            </div>
-                            <span className="font-mono-code text-xs text-slate-500 group-open:text-[#5CE1E6] group-open:rotate-45 transition-transform shrink-0">
-                              +
-                            </span>
-                          </summary>
-                          <div className="px-4 sm:px-5 pb-3.5 pt-0.5 sm:pl-[154px] text-xs text-slate-400 leading-relaxed">
-                            {item.desc}
-                          </div>
-                        </details>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3.5 min-w-0">
+                                  <span
+                                    className={`font-mono-code text-[10px] sm:text-[11px] font-bold tracking-wider uppercase sm:w-[126px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${item.accent}`}
+                                  >
+                                    {item.time}
+                                  </span>
+                                  <span
+                                    className={`text-xs sm:text-sm font-medium transition-all duration-200 group-hover:translate-x-0.5 ${
+                                      isOpen ? 'text-[#5CE1E6]' : 'text-slate-100 group-hover:text-white'
+                                    }`}
+                                  >
+                                    {item.title}
+                                  </span>
+                                </div>
+                                <motion.span
+                                  animate={{ rotate: isOpen ? 45 : 0 }}
+                                  transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                                  className={`font-mono-code text-sm leading-none shrink-0 transition-colors ${
+                                    isOpen ? 'text-[#5CE1E6]' : 'text-slate-500 group-hover:text-slate-200'
+                                  }`}
+                                >
+                                  +
+                                </motion.span>
+                              </button>
+
+                              <AnimatePresence initial={false}>
+                                {isOpen && (
+                                  <motion.div
+                                    key="content"
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: 'auto', opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                                    className="overflow-hidden"
+                                  >
+                                    <div className="px-4 sm:px-5 pb-3.5 pt-0.5 sm:pl-[154px] text-xs text-slate-300/90 leading-relaxed">
+                                      {item.desc}
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
