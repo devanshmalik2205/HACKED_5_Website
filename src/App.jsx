@@ -237,7 +237,7 @@ const HackedLogoMark = ({ className = 'w-8 h-8' }) => {
 const TeamAvatar = ({ src, initials, gradientClass, textClass, alt }) => {
   const [failed, setFailed] = useState(false);
   return (
-    <div className={`w-24 h-24 rounded-full p-1 bg-gradient-to-tr ${gradientClass} mb-5`}>
+    <div className={`w-14 h-14 sm:w-24 sm:h-24 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr ${gradientClass} mb-2.5 sm:mb-5`}>
       <div className="w-full h-full rounded-full bg-[#0A0D14] flex items-center justify-center overflow-hidden">
         {!failed ? (
           <img
@@ -247,7 +247,7 @@ const TeamAvatar = ({ src, initials, gradientClass, textClass, alt }) => {
             className="w-full h-full object-cover"
           />
         ) : (
-          <span className={`font-cinzel text-2xl font-bold ${textClass}`}>
+          <span className={`font-cinzel text-lg sm:text-2xl font-bold ${textClass}`}>
             {initials}
           </span>
         )}
@@ -899,14 +899,14 @@ function HackedAppContent() {
             type="button"
             onClick={() => scrollToSection('home')}
             aria-label="Hacked 5.0 Home"
-            className="pointer-events-auto flex items-center rounded-r-full pl-3 md:pl-5 lg:pl-7 pr-4 md:pr-6 lg:pr-8 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-r border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
+            className="pointer-events-auto flex items-center rounded-r-full pl-2 sm:pl-3 md:pl-5 lg:pl-7 pr-2.5 sm:pr-4 md:pr-6 lg:pr-8 py-1.5 sm:py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-r border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
           >
             <NavbarLogo
               slug="67th-milestone"
               alt="67th Milestone & Hero's Challenge"
               fallbackTitle="67TH MILESTONE"
               fallbackSub="HERO'S CHALLENGE"
-              className="h-7 md:h-8 lg:h-10"
+              className="h-5 sm:h-7 md:h-8 lg:h-10"
             />
           </button>
 
@@ -915,37 +915,37 @@ function HackedAppContent() {
             type="button"
             onClick={() => scrollToSection('home')}
             aria-label="Back to top — Hacked 5.0"
-            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-2 lg:gap-3 rounded-full px-2.5 lg:px-5 py-1.5 lg:py-2.5 bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 lg:gap-3 rounded-full px-1.5 sm:px-2.5 lg:px-5 py-1 sm:py-1.5 lg:py-2.5 bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isLogoDocked
                 ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
                 : 'opacity-0 translate-y-6 scale-90 pointer-events-none'
             }`}
           >
-            <HackedLogoMark className="w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 shrink-0" />
+            <HackedLogoMark className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 shrink-0" />
             <span className="hidden lg:inline font-cinzel text-sm lg:text-base tracking-[0.2em] text-white uppercase chromatic-text whitespace-nowrap">
               HACKED 5.0
             </span>
           </button>
 
-          {/* Right Pill: BMU + SATA + Burger Menu */}
-          <div className="pointer-events-auto flex items-center gap-2.5 md:gap-3.5 lg:gap-5 rounded-l-full pl-3.5 md:pl-5 lg:pl-7 pr-3 md:pr-4 lg:pr-6 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-            <div className="hidden sm:flex items-center gap-3 md:gap-4 lg:gap-5">
+          {/* Right Pill: BMU + SATA + Burger Menu (Visible on all devices) */}
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5 md:gap-3.5 lg:gap-5 rounded-l-full pl-2.5 sm:pl-3.5 md:pl-5 lg:pl-7 pr-2 sm:pr-3 md:pr-4 lg:pr-6 py-1.5 sm:py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+            <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-5">
               <NavbarLogo
                 slug="bmu"
                 alt="BML Munjal University"
                 fallbackTitle="BML MUNJAL"
                 fallbackSub="UNIVERSITY"
-                className="h-6 md:h-7 lg:h-9"
+                className="h-4 sm:h-6 md:h-7 lg:h-9"
               />
               <NavbarLogo
                 slug="sata"
                 alt="SATA"
                 fallbackTitle="SATA"
-                className="h-6 md:h-7 lg:h-9"
+                className="h-4 sm:h-6 md:h-7 lg:h-9"
               />
             </div>
 
-            <span className="hidden sm:block w-px h-7 bg-white/20 shrink-0" aria-hidden="true" />
+            <span className="block w-px h-4 sm:h-7 bg-white/20 shrink-0" aria-hidden="true" />
 
             {/* KokonutUI Morphing Burger Menu */}
             <ProfileDropdown
@@ -1931,23 +1931,23 @@ function HackedAppContent() {
                             alt={member.name}
                           />
                           <span
-                            className={`max-w-full px-2.5 py-0.5 rounded-full border font-mono-code text-[10px] uppercase tracking-wider mb-2 ${member.badge}`}
+                            className={`max-w-full px-2 sm:px-2.5 py-0.5 rounded-full border font-mono-code text-[9px] sm:text-[10px] uppercase tracking-wider mb-1.5 sm:mb-2 truncate ${member.badge}`}
                           >
                             {member.department || member.role}
                           </span>
-                          <h3 className="font-cinzel text-base sm:text-lg font-bold text-white uppercase tracking-wide leading-snug">
+                          <h3 className="font-cinzel text-sm sm:text-lg font-bold text-white uppercase tracking-wide leading-tight sm:leading-snug">
                             {member.name}
                           </h3>
-                          <p className="font-mono-code text-[11px] text-slate-400 mt-1 mb-3.5">
+                          <p className="font-mono-code text-[9px] sm:text-[11px] text-slate-400 mt-0.5 sm:mt-1 mb-2 sm:mb-3.5">
                             BML Munjal University
                           </p>
 
                           {member.email && (
-                            <div className="w-full pt-3 border-t border-white/10 text-[11px] font-mono-code">
+                            <div className="w-full pt-2 sm:pt-3 border-t border-white/10 text-[9px] sm:text-[11px] font-mono-code">
                               <a
                                 href={`mailto:${member.email}`}
                                 onClick={(e) => e.stopPropagation()}
-                                className="team-email block text-slate-300 hover:text-white transition-colors"
+                                className="team-email block text-slate-300 hover:text-white transition-colors truncate sm:whitespace-normal"
                                 title={member.email}
                               >
                                 {member.email}

@@ -373,8 +373,14 @@ nav button { flex-shrink: 0; }
 }
 .team-card-content > * { max-width: 100%; }
 @media (max-width: 639px) {
+  .team-card {
+    border-radius: 18px;
+  }
   .team-card-content {
-    padding: 14px 10px;
+    padding: 12px 10px;
+  }
+  .team-email {
+    line-height: 1.35;
   }
 }
 
