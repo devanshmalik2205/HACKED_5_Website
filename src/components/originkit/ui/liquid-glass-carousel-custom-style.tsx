@@ -1321,47 +1321,70 @@ function createEngine(mount: HTMLElement, getParams: () => Params) {
                 owned.push(s.tex)
                 return s
             }
-            loader.load(
-                item.src,
-                (tex) => {
-                    if (disposed || gen !== generation) {
-                        tex.dispose()
-                        return
+            const buildFallbackUrls = (url: string): string[] => {
+                const match = url.match(/^(.*)\.(jpg|JPG|jpeg|JPEG|webp|png)(\?.*)?$/)
+                if (!match) return [url]
+                const [, base, ext, query = ""] = match
+                const candidates = [ext, "jpg", "JPG", "jpeg", "JPEG", "webp", "png"]
+                const seen = new Set<string>()
+                const list: string[] = []
+                for (const c of candidates) {
+                    if (!seen.has(c)) {
+                        seen.add(c)
+                        list.push(`${base}.${c}${query}`)
                     }
-                    // mipmaps + anisotropy keep panels crisp while they render
-                    // small — the entry starts them ~80px tall
-                    tex.minFilter = THREE.LinearMipmapLinearFilter
-                    tex.magFilter = THREE.LinearFilter
-                    tex.generateMipmaps = true
-                    tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
-                    tex.colorSpace = THREE.SRGBColorSpace
-                    if (!s.locked && tex.image)
-                        s.aspect = tex.image.width / tex.image.height
-                    s.tex = tex
-                    owned.push(tex)
-                    // Upload now, while nothing is moving. Left to the
-                    // renderer it happens the first frame the panel is drawn,
-                    // which is a hitch in the middle of the entry.
-                    try {
-                        renderer.initTexture(tex)
-                    } catch {}
-                    recomputeTotal()
-                    if (--awaiting <= 0) boot()
-                    else if (still) frame()
-                },
-                undefined,
-                () => {
-                    // A broken URL leaves a stand-in rather than a hole, and
-                    // still counts as settled — one bad link cannot hold the
-                    // whole row back.
-                    if (disposed || gen !== generation) return
-                    s.ph = true
-                    s.tex = placeholderTexture(i, s.aspect, pp.cardColor)
-                    owned.push(s.tex)
-                    if (--awaiting <= 0) boot()
-                    else if (still) frame()
                 }
-            )
+                return list
+            }
+            const urlsToTry = buildFallbackUrls(item.src)
+            const tryLoad = (attempt: number) => {
+                loader.load(
+                    urlsToTry[attempt],
+                    (tex) => {
+                        if (disposed || gen !== generation) {
+                            tex.dispose()
+                            return
+                        }
+                        // mipmaps + anisotropy keep panels crisp while they render
+                        // small — the entry starts them ~80px tall
+                        tex.minFilter = THREE.LinearMipmapLinearFilter
+                        tex.magFilter = THREE.LinearFilter
+                        tex.generateMipmaps = true
+                        tex.anisotropy = renderer.capabilities.getMaxAnisotropy()
+                        tex.colorSpace = THREE.SRGBColorSpace
+                        if (!s.locked && tex.image)
+                            s.aspect = tex.image.width / tex.image.height
+                        s.tex = tex
+                        owned.push(tex)
+                        // Upload now, while nothing is moving. Left to the
+                        // renderer it happens the first frame the panel is drawn,
+                        // which is a hitch in the middle of the entry.
+                        try {
+                            renderer.initTexture(tex)
+                        } catch {}
+                        recomputeTotal()
+                        if (--awaiting <= 0) boot()
+                        else if (still) frame()
+                    },
+                    undefined,
+                    () => {
+                        if (disposed || gen !== generation) return
+                        if (attempt + 1 < urlsToTry.length) {
+                            tryLoad(attempt + 1)
+                            return
+                        }
+                        // A broken URL leaves a stand-in rather than a hole, and
+                        // still counts as settled — one bad link cannot hold the
+                        // whole row back.
+                        s.ph = true
+                        s.tex = placeholderTexture(i, s.aspect, pp.cardColor)
+                        owned.push(s.tex)
+                        if (--awaiting <= 0) boot()
+                        else if (still) frame()
+                    }
+                )
+            }
+            tryLoad(0)
             return s
         })
 

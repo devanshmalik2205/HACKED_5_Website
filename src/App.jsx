@@ -93,8 +93,10 @@ const ASSETS = {
   },
 };
 
+const BASE_URL = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+
 const GALLERY_ITEMS = ASSETS.galleryBases.map((base) => ({
-  image: `${base}.jpg`,
+  image: `${BASE_URL}${base.replace(/^\//, '')}.jpg`,
   offsetY: 0,
 }));
 
@@ -497,12 +499,18 @@ function HackedAppContent() {
     return () => io.disconnect();
   }, []);
 
-  // Preload optimized gallery images on idle so the carousel appears instantly on scroll
+  // Preload optimized gallery images on idle so the carousel appears instantly on scroll (supports .jpg and .JPG)
   useEffect(() => {
     const preload = () => {
       GALLERY_ITEMS.forEach(({ image }) => {
         const img = new Image();
         img.decoding = 'async';
+        img.onerror = () => {
+          if (img.src.endsWith('.jpg')) {
+            img.onerror = null;
+            img.src = image.replace(/\.jpg$/, '.JPG');
+          }
+        };
         img.src = image;
       });
     };
@@ -1318,13 +1326,13 @@ function HackedAppContent() {
       {/* =====================================================================
           SECTION 3: SCHEDULE (24-HOUR RUN OF SHOW — DATES TBD)
       ====================================================================== */}
-      <section id="schedule" className="py-20 sm:py-28 px-4 sm:px-8 relative overflow-hidden">
-        {/* All 6 Floating 3D Glass Components behind the Frosted-Glass Timeline Table (Visible on ALL devices, GPU-capped) */}
+      <section id="schedule" className="pt-28 pb-28 sm:py-28 px-4 sm:px-8 relative overflow-hidden">
+        {/* All 6 Floating 3D Glass Components behind the Frosted-Glass Timeline Table (Tucked to outer edges on mobile so text stays clean) */}
 
         {/* 1. Floating Glass Keycap (Top Right) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 sm:right-2 xl:right-8 top-10 sm:top-12 w-[160px] h-[160px] sm:w-[210px] sm:h-[210px] xl:w-[250px] xl:h-[250px] z-0 opacity-90"
+          className="pointer-events-none absolute -right-12 top-2 w-[115px] h-[115px] sm:right-2 xl:right-8 sm:top-12 sm:w-[210px] sm:h-[210px] xl:w-[250px] xl:h-[250px] z-0 opacity-55 sm:opacity-90"
           style={{
             animation: 'floatSlow 7s ease-in-out infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
@@ -1346,7 +1354,7 @@ function HackedAppContent() {
         {/* 2. Floating Six Chunky Cubes (Top Left) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-8 sm:left-2 xl:left-10 top-14 sm:top-16 w-[155px] h-[155px] sm:w-[200px] sm:h-[200px] xl:w-[240px] xl:h-[240px] z-0 opacity-90"
+          className="pointer-events-none absolute -left-12 top-2 w-[115px] h-[115px] sm:left-2 xl:left-10 sm:top-16 sm:w-[200px] sm:h-[200px] xl:w-[240px] xl:h-[240px] z-0 opacity-55 sm:opacity-90"
           style={{
             animation: 'floatSlow 7.8s ease-in-out 1.2s infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
@@ -1369,7 +1377,7 @@ function HackedAppContent() {
         {/* 3. Floating Morphing Glass Torus (Mid Left) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-10 sm:left-2 xl:left-8 top-[44%] w-[175px] h-[155px] sm:w-[220px] sm:h-[195px] xl:w-[260px] xl:h-[230px] z-0 opacity-90"
+          className="pointer-events-none absolute -left-16 top-[48%] w-[125px] h-[110px] sm:left-2 xl:left-8 sm:top-[44%] sm:w-[220px] sm:h-[195px] xl:w-[260px] xl:h-[230px] z-0 opacity-50 sm:opacity-90"
           style={{
             animation: 'floatSlow 9.2s ease-in-out 2s infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
@@ -1393,7 +1401,7 @@ function HackedAppContent() {
         {/* 4. Floating Prism Glass Dodecahedron (Mid Right) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 sm:right-3 xl:right-12 top-[43%] w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] xl:w-[225px] xl:h-[225px] z-0 opacity-90"
+          className="pointer-events-none absolute -right-14 top-[48%] w-[115px] h-[115px] sm:right-3 xl:right-12 sm:top-[43%] sm:w-[190px] sm:h-[190px] xl:w-[225px] xl:h-[225px] z-0 opacity-50 sm:opacity-90"
           style={{
             animation: 'floatSlowAlt 6.8s ease-in-out 0.6s infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
@@ -1414,7 +1422,7 @@ function HackedAppContent() {
         {/* 5. Floating Clear Faceted Crystal (Bottom Left) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-8 sm:left-2 xl:left-8 bottom-8 sm:bottom-10 w-[165px] h-[180px] sm:w-[215px] sm:h-[235px] xl:w-[255px] xl:h-[280px] z-0 opacity-90"
+          className="pointer-events-none absolute -left-12 bottom-1 w-[120px] h-[130px] sm:left-2 xl:left-8 sm:bottom-10 sm:w-[215px] sm:h-[235px] xl:w-[255px] xl:h-[280px] z-0 opacity-55 sm:opacity-90"
           style={{
             animation: 'floatSlowAlt 8.5s ease-in-out infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
@@ -1438,7 +1446,7 @@ function HackedAppContent() {
         {/* 6. Floating Transparent Glass Cube (Bottom Right) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 sm:right-3 xl:right-10 bottom-6 sm:bottom-8 w-[160px] h-[160px] sm:w-[205px] sm:h-[205px] xl:w-[240px] xl:h-[240px] z-0 opacity-90"
+          className="pointer-events-none absolute -right-12 bottom-1 w-[115px] h-[115px] sm:right-3 xl:right-10 sm:bottom-8 sm:w-[205px] sm:h-[205px] xl:w-[240px] xl:h-[240px] z-0 opacity-55 sm:opacity-90"
           style={{
             animation: 'floatSlowAlt 7.4s ease-in-out 1.5s infinite',
             maskImage: 'radial-gradient(circle at center, black 58%, transparent 100%)',
@@ -1506,7 +1514,7 @@ function HackedAppContent() {
                 return (
                   <div
                     key={col.id}
-                    className="rounded-2xl overflow-hidden bg-[#0A0C12]/75 backdrop-blur-xl border border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
+                    className="rounded-2xl overflow-hidden bg-[#0A0C12]/85 sm:bg-[#0A0C12]/75 backdrop-blur-xl border border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
                   >
                     <div className="px-5 py-3.5 border-b border-white/15 bg-white/[0.03] flex items-center justify-between">
                       <h3 className="text-sm sm:text-base text-white">{col.heading}</h3>
