@@ -11,6 +11,18 @@ import TransparentGlassCube from './components/originkit/ui/transparent-glass-cu
 import AmyChatbot from './components/AmyChatbot';
 import LiquidGlassCluster from './components/originkit/ui/glass-icon';
 import PreListingModal from './components/PreListingModal';
+import AdminPortalModal from './components/AdminPortalModal';
+import AdminPortalPage from './components/AdminPortalPage';
+import {
+  loadSponsors,
+  SPONSORS_STORAGE_KEY,
+  SPONSORS_UPDATED_EVENT,
+} from './lib/sponsorsStore';
+import {
+  loadTeam,
+  TEAM_STORAGE_KEY,
+  TEAM_UPDATED_EVENT,
+} from './lib/teamStore';
 import ProfileDropdown from './components/kokonutui/profile-dropdown';
 import {
   Home as HomeIcon,
@@ -429,6 +441,26 @@ function HackedAppContent() {
   const [isMobileGallery, setIsMobileGallery] = useState(false);
   const [isLogoDocked, setIsLogoDocked] = useState(false);
   const [isFooterSocialsVisible, setIsFooterSocialsVisible] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [currentSponsors, setCurrentSponsors] = useState(() => loadSponsors());
+  const [coreTeam, setCoreTeam] = useState(() => loadTeam());
+
+  useEffect(() => {
+    const syncSponsors = () => setCurrentSponsors(loadSponsors());
+    const syncTeam = () => setCoreTeam(loadTeam());
+    const onStorage = (e) => {
+      if (e.key === SPONSORS_STORAGE_KEY) syncSponsors();
+      if (e.key === TEAM_STORAGE_KEY) syncTeam();
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener(SPONSORS_UPDATED_EVENT, syncSponsors);
+    window.addEventListener(TEAM_UPDATED_EVENT, syncTeam);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(SPONSORS_UPDATED_EVENT, syncSponsors);
+      window.removeEventListener(TEAM_UPDATED_EVENT, syncTeam);
+    };
+  }, []);
   const [openScheduleRows, setOpenScheduleRows] = useState({});
   const toggleScheduleRow = (rowKey) =>
     setOpenScheduleRows((prev) => ({ ...prev, [rowKey]: !prev[rowKey] }));
@@ -726,45 +758,6 @@ function HackedAppContent() {
     { name: 'ACIC-BMU', slug: 'acic-bmu' },
   ];
 
-  const coreTeam = [
-    {
-      name: 'Devansh Malik',
-      role: 'President',
-      phone: '+91 94161 02626',
-      phoneHref: 'tel:+919416102626',
-      email: 'devansh.malik.24cse@bmu.edu.in',
-      photo: ASSETS.team.devansh,
-      initials: 'DM',
-      gradient: 'from-[#5CE1E6] to-[#FF4D8D]',
-      badge: 'bg-[#5CE1E6]/15 border-[#5CE1E6]/30 text-[#5CE1E6]',
-      hoverText: 'hover:text-[#5CE1E6]',
-    },
-    {
-      name: 'Janya Sharma',
-      role: 'Vice-President',
-      phone: '+91 96953 30044',
-      phoneHref: 'tel:+919695330044',
-      email: 'janya.sharma.25cse@bmu.edu.in',
-      photo: ASSETS.team.janya,
-      initials: 'JS',
-      gradient: 'from-[#FF4D8D] to-[#FFB347]',
-      badge: 'bg-[#FF4D8D]/15 border-[#FF4D8D]/30 text-[#FF4D8D]',
-      hoverText: 'hover:text-[#FF4D8D]',
-    },
-    {
-      name: 'Rishita Roy',
-      role: 'Sponsorship Lead',
-      phone: '+91 70043 87049',
-      phoneHref: 'tel:+917004387049',
-      email: 'rishita.roy.25cse@bmu.edu.in',
-      photo: ASSETS.team.rishita,
-      initials: 'RR',
-      gradient: 'from-[#FFB347] to-[#5CE1E6]',
-      badge: 'bg-[#FFB347]/15 border-[#FFB347]/30 text-[#FFB347]',
-      hoverText: 'hover:text-[#FFB347]',
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-[#030407] text-slate-50 font-sans antialiased selection:bg-[#5CE1E6] selection:text-[#030407] overflow-x-hidden">
       {/* Custom Theme Styles for Chromatic Aberration & Pill Navigation */}
@@ -978,6 +971,8 @@ function HackedAppContent() {
                 }
               }}
               onAddAccount={() => setIsNotifyOpen(true)}
+              adminLabel="Admin Login"
+              onAdminLogin={() => setIsAdminOpen(true)}
               items={[
                 {
                   label: 'Home',
@@ -1727,22 +1722,75 @@ function HackedAppContent() {
             </a>
           </div>
 
-          <article className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-8 sm:gap-12 border-y border-white/20 py-10 sm:py-14 mb-16">
-            <div className="min-w-0">
-              <a href="https://www.zetheta.com/" target="_blank" rel="noopener noreferrer" className="partner-logo" aria-label="Zetheta Algorithms official website">
-                <img src="/partners/zetheta.png" alt="ZeTheta — Add experience to knowledge" width="300" height="78" loading="lazy" />
-              </a>
-              <p className="font-mono-code text-xs uppercase tracking-[0.2em] text-[#5CE1E6] mb-4">Knowledge Partner</p>
-              <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight">Zetheta Algorithms</h3>
-            </div>
-            <div>
-              <p className="text-slate-300 leading-relaxed mb-6">Zetheta Algorithms is a fintech company working on financial-market simulations, project-based learning and AI-based project assessment. Its platforms offer practical project experiences connecting academic learning with financial-market and technology applications.</p>
-              <div className="flex flex-wrap gap-x-8 gap-y-4 text-sm">
-                <a href="https://zetheta.ai/" target="_blank" rel="noopener noreferrer" className="text-[#5CE1E6] underline underline-offset-4">Visit zetheta.ai ↗</a>
-                <a href="https://www.zetheta.com/" target="_blank" rel="noopener noreferrer" className="text-[#5CE1E6] underline underline-offset-4">Visit zetheta.com ↗</a>
-              </div>
-            </div>
-          </article>
+          <div className="mb-16 border-t border-white/20">
+            {currentSponsors.map((sponsor) => {
+              const primaryUrl = sponsor.links?.[0]?.url || '';
+              return (
+                <article
+                  key={sponsor.id}
+                  className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-8 sm:gap-12 border-b border-white/20 py-10 sm:py-14"
+                >
+                  <div className="min-w-0">
+                    {sponsor.logoUrl && (
+                      primaryUrl ? (
+                        <a
+                          href={primaryUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="partner-logo"
+                          aria-label={`${sponsor.name} official website`}
+                        >
+                          <img
+                            src={sponsor.logoUrl}
+                            alt={sponsor.logoAlt || sponsor.name}
+                            width="300"
+                            height="78"
+                            loading="lazy"
+                            className="max-h-20 w-auto object-contain"
+                          />
+                        </a>
+                      ) : (
+                        <div className="partner-logo">
+                          <img
+                            src={sponsor.logoUrl}
+                            alt={sponsor.logoAlt || sponsor.name}
+                            width="300"
+                            height="78"
+                            loading="lazy"
+                            className="max-h-20 w-auto object-contain"
+                          />
+                        </div>
+                      )
+                    )}
+                    <p className="font-mono-code text-xs uppercase tracking-[0.2em] text-[#5CE1E6] mb-4">
+                      {sponsor.role}
+                    </p>
+                    <h3 className="text-3xl sm:text-4xl font-semibold tracking-tight">{sponsor.name}</h3>
+                  </div>
+                  <div>
+                    {sponsor.description && (
+                      <p className="text-slate-300 leading-relaxed mb-6">{sponsor.description}</p>
+                    )}
+                    {sponsor.links?.length > 0 && (
+                      <div className="flex flex-wrap gap-x-8 gap-y-4 text-sm">
+                        {sponsor.links.map((link, idx) => (
+                          <a
+                            key={`${sponsor.id}-link-${idx}`}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#5CE1E6] underline underline-offset-4"
+                          >
+                            {link.label}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
 
         {/* Full-Bleed Previous Sponsors Dual-Row Automatic Marquee Slider */}
@@ -1806,7 +1854,7 @@ function HackedAppContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
             {coreTeam.map((member, index) => (
-                <article key={member.name} className="team-card">
+                <article key={member.id || member.name} className="team-card">
                   <div className="team-glass" aria-hidden="true">
                     <ViewportMount>
                       <LiquidGlassCluster
@@ -1817,7 +1865,7 @@ function HackedAppContent() {
                         speed={55}
                         direction={index % 2 === 0 ? 'Clockwise' : 'Counterclockwise'}
                         backdrop={{ type: 'None' }}
-                        glass={{ tint: ['#5CE1E6', '#FF4D8D', '#FFB347'][index], chromatic: 75, frost: 18 }}
+                        glass={{ tint: ['#5CE1E6', '#FF4D8D', '#FFB347'][index % 3], chromatic: 75, frost: 18 }}
                         orient={{ angleX: 30 + index * 18, angleY: index * 25, angleZ: 0, offsetX: 0, offsetY: 0 }}
                         style={{ minWidth: 0, minHeight: 0, width: '100%', height: '100%', touchAction: 'pan-y' }}
                       />
@@ -2025,6 +2073,10 @@ function HackedAppContent() {
         isOpen={isNotifyOpen}
         onClose={() => setIsNotifyOpen(false)}
       />
+      <AdminPortalModal
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+      />
       {/* =====================================================================
           AMY — INTERACTIVE CLAY ROBOT CHATBOT (BOTTOM RIGHT)
       ====================================================================== */}
@@ -2037,9 +2089,13 @@ function HackedAppContent() {
 }
 
 export default function App() {
+  const isAdminWindow =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('admin') === '1';
+
   return (
     <ErrorBoundary>
-      <HackedAppContent />
+      {isAdminWindow ? <AdminPortalPage /> : <HackedAppContent />}
     </ErrorBoundary>
   );
 }

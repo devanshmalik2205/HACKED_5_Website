@@ -16,6 +16,7 @@ import {
   ChevronRight,
   ChevronsUpDown,
   CreditCard,
+  Lock,
   LogOut,
   Monitor,
   Moon,
@@ -109,6 +110,10 @@ interface ProfileDropdownProps
   switchLabel?: string;
   /** Label for the bottom action button on the second slide-over page. */
   addLabel?: string;
+  /** Optional Admin Login callback rendered in the second slide-over page. */
+  onAdminLogin?: () => void;
+  /** Label for the Admin Login button (defaults to "Admin Login"). */
+  adminLabel?: string;
   /** Optional custom footer slot rendered at the bottom of the main menu page. */
   footerSlot?: (close: () => void) => ReactNode;
 }
@@ -684,6 +689,8 @@ export default function ProfileDropdown({
   showSignOut = true,
   switchLabel = "Switch account",
   addLabel = "Add account",
+  onAdminLogin,
+  adminLabel = "Admin Login",
   footerSlot,
   className,
   ...props
@@ -1247,23 +1254,41 @@ export default function ProfileDropdown({
                       </button>
                     );
                   })}
-                  {onAddAccount ? (
+                  {onAddAccount || onAdminLogin ? (
                     <>
                       <Separator />
-                      <button
-                        className={ITEM_CLASS}
-                        data-menu-item=""
-                        data-row="add"
-                        onClick={(event) => select(event, onAddAccount)}
-                        role="menuitem"
-                        tabIndex={-1}
-                        type="button"
-                      >
-                        <span className="grid size-7 place-items-center rounded-full border border-zinc-300 border-dashed text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
-                          <Plus className="size-3.5" />
-                        </span>
-                        {addLabel}
-                      </button>
+                      {onAddAccount ? (
+                        <button
+                          className={ITEM_CLASS}
+                          data-menu-item=""
+                          data-row="add"
+                          onClick={(event) => select(event, onAddAccount)}
+                          role="menuitem"
+                          tabIndex={-1}
+                          type="button"
+                        >
+                          <span className="grid size-7 place-items-center rounded-full border border-zinc-300 border-dashed text-zinc-400 dark:border-zinc-700 dark:text-zinc-500">
+                            <Plus className="size-3.5" />
+                          </span>
+                          {addLabel}
+                        </button>
+                      ) : null}
+                      {onAdminLogin ? (
+                        <button
+                          className={ITEM_CLASS}
+                          data-menu-item=""
+                          data-row="admin-login"
+                          onClick={(event) => select(event, onAdminLogin)}
+                          role="menuitem"
+                          tabIndex={-1}
+                          type="button"
+                        >
+                          <span className="grid size-7 place-items-center rounded-full border border-zinc-300 text-zinc-500 dark:border-white/20 dark:bg-white/[0.05] dark:text-slate-300">
+                            <Lock className="size-3.5" />
+                          </span>
+                          {adminLabel}
+                        </button>
+                      ) : null}
                     </>
                   ) : null}
                 </motion.div>
