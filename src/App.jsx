@@ -899,14 +899,14 @@ function HackedAppContent() {
             type="button"
             onClick={() => scrollToSection('home')}
             aria-label="Hacked 5.0 Home"
-            className="pointer-events-auto flex items-center rounded-r-full pl-2 sm:pl-3 md:pl-5 lg:pl-7 pr-2.5 sm:pr-4 md:pr-6 lg:pr-8 py-1.5 sm:py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-r border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
+            className="pointer-events-auto flex items-center rounded-r-full pl-3 sm:pl-4 md:pl-5 lg:pl-7 pr-4 sm:pr-5 md:pr-6 lg:pr-8 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-r border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all"
           >
             <NavbarLogo
               slug="67th-milestone"
               alt="67th Milestone & Hero's Challenge"
               fallbackTitle="67TH MILESTONE"
               fallbackSub="HERO'S CHALLENGE"
-              className="h-5 sm:h-7 md:h-8 lg:h-10"
+              className="h-7 sm:h-8 md:h-9 lg:h-11"
             />
           </button>
 
@@ -915,37 +915,37 @@ function HackedAppContent() {
             type="button"
             onClick={() => scrollToSection('home')}
             aria-label="Back to top — Hacked 5.0"
-            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 lg:gap-3 rounded-full px-1.5 sm:px-2.5 lg:px-5 py-1 sm:py-1.5 lg:py-2.5 bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-2 lg:gap-3 rounded-full px-2.5 lg:px-5 py-1.5 lg:py-2.5 bg-[#0A0C12]/90 backdrop-blur-xl border border-white/15 hover:border-white/35 shadow-[0_12px_36px_rgba(0,0,0,0.65)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isLogoDocked
                 ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
                 : 'opacity-0 translate-y-6 scale-90 pointer-events-none'
             }`}
           >
-            <HackedLogoMark className="w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 shrink-0" />
+            <HackedLogoMark className="w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9 shrink-0" />
             <span className="hidden lg:inline font-cinzel text-sm lg:text-base tracking-[0.2em] text-white uppercase chromatic-text whitespace-nowrap">
               HACKED 5.0
             </span>
           </button>
 
-          {/* Right Pill: BMU + SATA + Burger Menu (Visible on all devices) */}
-          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5 md:gap-3.5 lg:gap-5 rounded-l-full pl-2.5 sm:pl-3.5 md:pl-5 lg:pl-7 pr-2 sm:pr-3 md:pr-4 lg:pr-6 py-1.5 sm:py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-            <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 lg:gap-5">
+          {/* Right Pill: BMU + SATA (tablet/desktop) + Burger Menu (BMU & SATA also shown inside burger menu) */}
+          <div className="pointer-events-auto flex items-center gap-2.5 md:gap-3.5 lg:gap-5 rounded-l-full pl-3.5 md:pl-5 lg:pl-7 pr-3 md:pr-4 lg:pr-6 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+            <div className="hidden sm:flex items-center gap-3 md:gap-4 lg:gap-5">
               <NavbarLogo
                 slug="bmu"
                 alt="BML Munjal University"
                 fallbackTitle="BML MUNJAL"
                 fallbackSub="UNIVERSITY"
-                className="h-4 sm:h-6 md:h-7 lg:h-9"
+                className="h-6 md:h-7 lg:h-9"
               />
               <NavbarLogo
                 slug="sata"
                 alt="SATA"
                 fallbackTitle="SATA"
-                className="h-4 sm:h-6 md:h-7 lg:h-9"
+                className="h-6 md:h-7 lg:h-9"
               />
             </div>
 
-            <span className="block w-px h-4 sm:h-7 bg-white/20 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:block w-px h-7 bg-white/20 shrink-0" aria-hidden="true" />
 
             {/* KokonutUI Morphing Burger Menu */}
             <ProfileDropdown
@@ -1068,6 +1068,22 @@ function HackedAppContent() {
                       <Icons.Linkedin className="w-3.5 h-3.5 text-white" />
                       <span>LinkedIn</span>
                     </a>
+                  </div>
+                  <div className="mt-1 pt-2.5 border-t border-white/10 flex items-center justify-center gap-4">
+                    <NavbarLogo
+                      slug="bmu"
+                      alt="BML Munjal University"
+                      fallbackTitle="BML MUNJAL"
+                      fallbackSub="UNIVERSITY"
+                      className="h-6"
+                    />
+                    <span className="w-px h-5 bg-white/15 shrink-0" aria-hidden="true" />
+                    <NavbarLogo
+                      slug="sata"
+                      alt="SATA"
+                      fallbackTitle="SATA"
+                      className="h-6"
+                    />
                   </div>
                 </div>
               )}
