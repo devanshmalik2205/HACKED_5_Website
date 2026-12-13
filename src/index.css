@@ -372,6 +372,11 @@ nav button { flex-shrink: 0; }
   text-align: center;
 }
 .team-card-content > * { max-width: 100%; }
+@media (max-width: 639px) {
+  .team-card-content {
+    padding: 14px 10px;
+  }
+}
 
 /* 3D Holographic Core Team Ticket Pass Popup */
 .ticket-wrapper {

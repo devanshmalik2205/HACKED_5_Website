@@ -451,7 +451,7 @@ function HackedAppContent() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [currentSponsors, setCurrentSponsors] = useState(() => loadSponsors());
   const [coreTeam, setCoreTeam] = useState(() => loadTeam());
-  const [teamCategoryFilter, setTeamCategoryFilter] = useState('All');
+  const [teamCategoryFilter, setTeamCategoryFilter] = useState('Event Leads');
   const [selectedTeamIndex, setSelectedTeamIndex] = useState(null);
   const [contactData, setContactData] = useState(() => loadContacts());
 
@@ -1858,7 +1858,7 @@ function HackedAppContent() {
           </div>
 
           {(() => {
-            const categories = ['All'];
+            const categories = [];
             const seenCats = new Set();
             coreTeam.forEach((member) => {
               const cat = (member.department || member.role || 'Core Team').trim();
@@ -1868,17 +1868,16 @@ function HackedAppContent() {
               }
             });
 
-            const activeCategory = categories.includes(teamCategoryFilter) ? teamCategoryFilter : 'All';
-            const visibleMembers =
-              activeCategory === 'All'
-                ? coreTeam
-                : coreTeam.filter(
-                    (member) => (member.department || member.role || 'Core Team').trim() === activeCategory
-                  );
+            const activeCategory = categories.includes(teamCategoryFilter)
+              ? teamCategoryFilter
+              : categories[0] || '';
+            const visibleMembers = coreTeam.filter(
+              (member) => (member.department || member.role || 'Core Team').trim() === activeCategory
+            );
 
             return (
               <>
-                {/* Department Category Filter Pills */}
+                {/* Department Category Filter Pills (No "All" — keeps section compact) */}
                 <div className="flex flex-wrap justify-center gap-2 mb-9">
                   {categories.map((cat) => {
                     const isActive = activeCategory === cat;
@@ -1902,9 +1901,9 @@ function HackedAppContent() {
                   })}
                 </div>
 
-                {/* Centered 4-Card-Per-Row Layout with Shared OriginKit LiquidGlassCluster Pool */}
+                {/* Centered Layout (2-per-row on mobile, up to 4-per-row on desktop) with Shared OriginKit LiquidGlassCluster Pool */}
                 <TeamGlassProvider>
-                  <div className="flex flex-wrap justify-center gap-4 sm:gap-5">
+                  <div className="flex flex-wrap justify-center gap-3 sm:gap-5">
                     {visibleMembers.map((member, idx) => (
                       <article
                         key={member.id || member.name}
@@ -1918,7 +1917,7 @@ function HackedAppContent() {
                           }
                         }}
                         aria-label={`Expand ${member.name}'s profile card`}
-                        className="team-card cursor-pointer w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]"
+                        className="team-card cursor-pointer w-[calc(50%-0.375rem)] sm:w-[calc(50%-0.625rem)] lg:w-[calc(25%-0.9375rem)]"
                       >
                         <div className="team-glass" aria-hidden="true">
                           <TeamGlassMirror variant={idx % 3} flip={idx % 2 === 1} />
