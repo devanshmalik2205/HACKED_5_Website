@@ -2141,6 +2141,12 @@ function HackedAppContent() {
       <AmyChatbot
         onScrollToSection={scrollToSection}
         onOpenNotify={() => setIsNotifyOpen(true)}
+        scheduleItems={scheduleItems}
+        currentSponsors={currentSponsors}
+        previousSponsors={[...previousSponsorsRow1, ...previousSponsorsRow2]}
+        coreTeam={coreTeam}
+        contactData={contactData}
+        socials={ASSETS.socials}
       />
     </div>
   );

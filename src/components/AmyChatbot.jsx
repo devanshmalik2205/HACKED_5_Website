@@ -1,172 +1,344 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ClayRobot from './originkit/ui/clay-robot';
 
-const AMY_TOPICS = {
-  about: {
-    label: 'About & Theme',
-    intro: 'Hacked 5.0 is SATA’s flagship All-India 24-hour hackathon at BML Munjal University. Pick a sub-topic to explore:',
-    suboptions: [
-      {
-        id: 'overview',
-        label: 'What is Hacked 5.0?',
-        reply:
-          'HACKED 5.0 is the sole flagship All-India 24-hour Hackathon organized by SATA (Science And Technology Appreciation Club) at BML Munjal University during 67th Milestone × Hero’s Challenge 2027. It brings together 350+ student developers, designers, and engineers from 100+ colleges across India to build functional prototypes from scratch.',
-        action: { label: 'View Event Overview', type: 'scroll', target: 'theme' },
-      },
-      {
-        id: 'why-theme',
-        label: 'Why “INTO THE UNKNOWN”?',
-        reply:
-          'SATA chose “INTO THE UNKNOWN” for 3 core reasons:\n1. Breaking Past Predefined Tracks — stepping beyond narrow prompts to build something unseen.\n2. Complete Open-Innovation Freedom — full autonomy across AI, Embedded Systems, FinTech, HealthTech, Sustainability, or cross-disciplinary builds.\n3. A Milestone Leap (5.0) — elevating the technical scale and ambition of the 5th edition.',
-        action: { label: 'Read Theme Rationale', type: 'scroll', target: 'theme' },
-      },
-      {
-        id: 'format',
-        label: 'Judging & Format',
-        reply:
-          'Hacked 5.0 uses a Prototype-First, Open-Innovation architecture. Teams are evaluated on working code/hardware, originality, technical execution, and real-world societal/tech impact — not theoretical pitch decks.',
-      },
-      {
-        id: 'fest',
-        label: '67th Milestone Fest',
-        reply:
-          'Hacked 5.0 runs right inside BMU’s flagship techno-cultural fest — 67th Milestone × Hero’s Challenge 2027 — featuring 3,500+ campus footfall, Star Night pro-nights, live concerts, and tech showcases.',
-      },
-    ],
-  },
-  dates: {
-    label: 'Dates & Register',
-    intro: 'Here is everything about official dates, eligibility, and priority registration:',
-    suboptions: [
-      {
-        id: 'when',
-        label: 'When are the dates?',
-        reply:
-          'Official Hacked 5.0 dates are yet to be announced (TBD). Registration links will drop soon on Devfolio & Unstop. Lock your spot on the priority waitlist so you get notified first!',
-        action: { label: 'Open Priority Waitlist', type: 'notify' },
-      },
-      {
-        id: 'register',
-        label: 'How to register?',
-        reply:
-          'Registrations will open via Devfolio and Unstop as soon as the official dates drop. Join the Priority Waitlist right now to get instant notification links.',
-        action: { label: 'Join Priority Waitlist', type: 'notify' },
-      },
-      {
-        id: 'who',
-        label: 'Who can participate?',
-        reply:
-          'Student developers, designers, engineers, and problem-solvers from colleges and universities across India are welcome to participate on-campus at BML Munjal University.',
-      },
-    ],
-  },
-  schedule: {
-    label: '24H Schedule',
-    intro: 'Clock timings are TBD, so the run of show is mapped in relative hours. Choose a phase:',
-    suboptions: [
-      {
-        id: 'day1',
-        label: 'Day 01 (Launch)',
-        reply:
-          'Day 01 — Launch Flow:\n• Pre-Hack (-3H): Check-In & Onboarding\n• Pre-Hack (-1H): Inaugural Session\n• Hour 00 – 01.5: Hacking Starts\n• Hour 01.5 – 02: Lunch Break\n• Hour 02 – 05: Hacking Continues\n• Hour 05 – 07: Mentoring Session\n• Hour 07 – 10: Dinner Break & Star Night\n• Hour 10 – 12: Late-Night Hacking',
-        action: { label: 'Jump to Schedule', type: 'scroll', target: 'schedule' },
-      },
-      {
-        id: 'day2',
-        label: 'Day 02 (Finale)',
-        reply:
-          'Day 02 — Finale Flow:\n• Hour 12 – 14.5: Overnight Hacking & Midnight Snacks\n• Hour 14.5 – 20: Final Hacking Sprint\n• Hour 20 – 21: Morning Snacks\n• Hour 21 – 23: Idea PPT Preparation\n• Hour 23 – 24.5: Judging Phase 1\n• Hour 24.5 – 25: High Tea\n• Hour 25 – 26: Judging Phase 2\n• Hour 26 – 28: Lunch & Closing Ceremony\n• Hour 29.5: Checkout & Departure',
-        action: { label: 'Jump to Schedule', type: 'scroll', target: 'schedule' },
-      },
-      {
-        id: 'mentoring',
-        label: 'Mentoring & Judging',
-        reply:
-          'You get a dedicated 1-on-1 Mentoring Session at Hour 05–07 for architecture feedback, followed by two evaluation rounds on Day 02: Judging Phase 1 (Hour 23–24.5) for shortlisting and Judging Phase 2 (Hour 25–26) for live finalist demos before the grand jury.',
-        action: { label: 'Jump to Schedule', type: 'scroll', target: 'schedule' },
-      },
-    ],
-  },
-  prizes: {
-    label: 'Prizes & Perks',
-    intro: 'Exact cash prize figures will be unveiled alongside the official dates. Explore rewards:',
-    suboptions: [
-      {
-        id: 'tiers',
-        label: 'Winner Tiers',
-        reply:
-          '• 1st Place (Architect of the Unknown): Top cash bounty, champion trophy, pro-tier dev tools, stage spotlight at 67th Milestone, and fast-track incubation.\n• 2nd Place: Cash prize, software licenses, official merch, cloud credits & partner goodies.\n• 3rd Place (Prism Vanguard): Cash reward, cloud & IDE credits, swag kit & track awards.',
-        action: { label: 'View Prizes Section', type: 'scroll', target: 'prizes' },
-      },
-      {
-        id: 'incubation',
-        label: 'ACIC-BMU Incubation',
-        reply:
-          'The Grand Champion team receives a direct incubation mentorship opportunity with the ACIC-BMU Foundation to help turn their hackathon prototype into a real-world venture.',
-        action: { label: 'View Prizes Section', type: 'scroll', target: 'prizes' },
-      },
-    ],
-  },
-  sponsors: {
-    label: 'Sponsors & Venue',
-    intro: 'Looking to partner with Hacked 5.0 or visit BMU? Pick an option:',
-    suboptions: [
-      {
-        id: 'tiers',
-        label: 'Sponsorship Tiers',
-        reply:
-          '4 Official Partnership Tiers:\n• Title (₹50,000): Exclusive naming rights, 2 standees, booth, keynote/workshop slot, 3 social posts + reel.\n• Platinum (₹35,000): Booth, 1 standee, merch logo, product demo slot, 2 posts + reel.\n• Gold (₹20,000): Website, merch & poster branding, 1 social post.\n• Silver (₹10,000): Website & poster branding, highlight video credit.',
-        action: { label: 'View Sponsorships', type: 'scroll', target: 'sponsors' },
-      },
-      {
-        id: 'past',
-        label: 'Past Sponsors',
-        reply:
-          'Previous editions were trusted by AWS, JetBrains, Devfolio, Unstop, Red Bull, Matic (Polygon), Sentry, Balsamiq, Bugsee, Coding Blocks, CodeChef, and ACIC-BMU.',
-        action: { label: 'View Brand Slider', type: 'scroll', target: 'sponsors' },
-      },
-      {
-        id: 'venue',
-        label: 'Campus & Location',
-        reply:
-          'Hosted on-campus at BML Munjal University (A Hero Group Initiative — NAAC ‘A’ Grade & NIRF Ranked), NH-48, Kapriwas, Gurugram, Haryana.',
-      },
-    ],
-  },
-  team: {
-    label: 'Team & Contact',
-    intro: 'Need to reach the student leadership team directly? Choose an option:',
-    suboptions: [
-      {
-        id: 'leads',
-        label: 'Core Organizing Team',
-        reply:
-          'For any queries or updates, reach our leadership directly:\n• Devansh Malik (President): +91 9416102626 • devansh.malik.24cse@bmu.edu.in\n• Janya Sharma (Vice-President): +91 9695330044 • janya.sharma.25cse@bmu.edu.in\n• Vedansh Mer (Sponsorship Lead): +91 9557687953 • vedansh.mer.24cse@bmu.edu.in',
-        action: { label: 'Jump to Contact Section', type: 'scroll', target: 'contact' },
-      },
-      {
-        id: 'socials',
-        label: 'Official Socials & Gallery',
-        reply:
-          'Follow Hacked 5.0 on Instagram and LinkedIn via the left glass sidebar or footer, and explore moments from past editions in our Art & Visual Gallery!',
-        action: { label: 'Open Visual Gallery', type: 'scroll', target: 'gallery' },
-      },
-    ],
-  },
-};
+const cleanText = (str = '') => String(str).replace(/\s+/g, ' ').trim();
+
+function readLiveHomeInfo() {
+  const home = typeof document !== 'undefined' ? document.getElementById('home') : null;
+  const title = cleanText(home?.querySelector('h1')?.textContent) || 'HACKED 5.0';
+  const subtitle = cleanText(home?.querySelector('.hero-subtitle')?.textContent) || '';
+  const dateText = cleanText(home?.querySelector('.hero-date')?.textContent) || 'Dates to be announced';
+  const metrics = Array.from(home?.querySelectorAll('.event-metrics > div') || [])
+    .map((el) => {
+      const val = cleanText(el.querySelector('.event-metric-value')?.textContent);
+      const lbl = cleanText(el.querySelector('.event-metric-label')?.textContent);
+      return val && lbl ? `${val} ${lbl}` : '';
+    })
+    .filter(Boolean);
+  return { title, subtitle, dateText, metrics };
+}
+
+function readLiveThemeInfo() {
+  const theme = typeof document !== 'undefined' ? document.getElementById('theme') : null;
+  if (!theme) return { overview: '', highlights: [], pillars: [] };
+
+  const overviewParas = Array.from(theme.querySelectorAll('p'))
+    .map((p) => cleanText(p.textContent))
+    .filter((t) => t.length > 60)
+    .slice(0, 2);
+
+  const pillars = Array.from(theme.querySelectorAll('article')).map((art) => {
+    const heading = cleanText(art.querySelector('h3')?.textContent);
+    const body = cleanText(
+      Array.from(art.querySelectorAll('p'))
+        .map((p) => cleanText(p.textContent))
+        .find((t) => t.length > 40) || ''
+    );
+    return heading ? { heading, body } : null;
+  }).filter(Boolean);
+
+  return {
+    overview: overviewParas.join('\n\n'),
+    pillars,
+  };
+}
+
+function readLivePrizesInfo() {
+  const section = typeof document !== 'undefined' ? document.getElementById('prizes') : null;
+  if (!section) return { intro: '', items: [] };
+  const intro = cleanText(section.querySelector('p')?.textContent);
+  const items = Array.from(section.querySelectorAll('article')).map((art) => {
+    const place = cleanText(art.querySelector('h3')?.textContent);
+    const ps = Array.from(art.querySelectorAll('p')).map((p) => cleanText(p.textContent));
+    const amount = ps[1] || 'TBD';
+    const note = ps[2] || '';
+    return place ? `• ${place}: ${amount}${note ? ` — ${note}` : ''}` : '';
+  }).filter(Boolean);
+  return { intro, items };
+}
+
+function readLiveVenueInfo() {
+  const footer = typeof document !== 'undefined' ? document.getElementById('contact') : null;
+  const spans = Array.from(footer?.querySelectorAll('span') || [])
+    .map((s) => cleanText(s.textContent))
+    .filter((t) => t.includes('BML Munjal University') || t.includes('Gurugram'));
+  return spans[0] || 'BML Munjal University (A Hero Group Initiative) • NH-48, Kapriwas, Gurugram, Haryana';
+}
+
+function buildLiveTopics({
+  scheduleItems = [],
+  currentSponsors = [],
+  previousSponsors = [],
+  coreTeam = [],
+  contactData = { heading: '', contacts: [] },
+  socials = {},
+}) {
+  return {
+    about: {
+      label: 'About & Theme',
+      intro: 'I read live directly from the Hacked 5.0 website. Pick a topic:',
+      suboptions: [
+        {
+          id: 'overview',
+          label: 'What is Hacked 5.0?',
+          getReply: () => {
+            const home = readLiveHomeInfo();
+            const theme = readLiveThemeInfo();
+            const statsLine = home.metrics.length ? `\n\nKey Stats: ${home.metrics.join(' • ')}` : '';
+            const body = theme.overview || `${home.title}: ${home.subtitle}`;
+            return `${body}${statsLine}`;
+          },
+          action: { label: 'View Event Overview', type: 'scroll', target: 'theme' },
+        },
+        {
+          id: 'why-theme',
+          label: 'Why “INTO THE UNKNOWN”?',
+          getReply: () => {
+            const { pillars } = readLiveThemeInfo();
+            const whyPillars = pillars.slice(-3);
+            if (!whyPillars.length) {
+              return 'Explore the “INTO THE UNKNOWN” theme section on the website for full details.';
+            }
+            return (
+              'From the live website — Why “INTO THE UNKNOWN”:\n' +
+              whyPillars
+                .map((p, i) => `${i + 1}. ${p.heading}${p.body ? ` — ${p.body}` : ''}`)
+                .join('\n')
+            );
+          },
+          action: { label: 'Read Theme Rationale', type: 'scroll', target: 'theme' },
+        },
+        {
+          id: 'highlights',
+          label: 'Key Event Highlights',
+          getReply: () => {
+            const { pillars } = readLiveThemeInfo();
+            const highlights = pillars.length > 3 ? pillars.slice(0, pillars.length - 3) : pillars;
+            if (!highlights.length) {
+              return 'Check the Event Overview section for the full highlight list.';
+            }
+            return highlights
+              .map((h) => `• ${h.heading}${h.body ? `: ${h.body}` : ''}`)
+              .join('\n');
+          },
+          action: { label: 'View Highlights', type: 'scroll', target: 'theme' },
+        },
+      ],
+    },
+    dates: {
+      label: 'Dates & Register',
+      intro: 'Live status from the Hacked 5.0 landing page:',
+      suboptions: [
+        {
+          id: 'when',
+          label: 'Event Dates & Status',
+          getReply: () => {
+            const home = readLiveHomeInfo();
+            const venue = readLiveVenueInfo();
+            return `Current Status: ${home.dateText}.\n${home.subtitle ? `${home.subtitle}\n` : ''}Venue: ${venue}\n\nJoin the Priority Waitlist so you get notified as soon as dates and registration links go live.`;
+          },
+          action: { label: 'Open Priority Waitlist', type: 'notify' },
+        },
+        {
+          id: 'register',
+          label: 'How to Get Notified?',
+          getReply: () =>
+            'Click “Get Notified” on the website (or tap below) to submit your Full Name, Email, and Mobile Number to our Priority Waitlist. You’ll receive registration links as soon as they drop.',
+          action: { label: 'Join Priority Waitlist', type: 'notify' },
+        },
+      ],
+    },
+    schedule: {
+      label: '24H Schedule',
+      intro: 'Live 24-Hour Run of Show directly from the website:',
+      suboptions: [
+        {
+          id: 'day1',
+          label: 'Day 01 — Launch',
+          getReply: () => {
+            const day1 = scheduleItems.filter((item) => item.day === 'day1');
+            if (!day1.length) return 'Day 01 schedule will be updated shortly.';
+            return (
+              'Day 01 — Launch:\n' +
+              day1.map((item) => `• ${item.time}: ${item.title}`).join('\n')
+            );
+          },
+          action: { label: 'Jump to Schedule', type: 'scroll', target: 'schedule' },
+        },
+        {
+          id: 'day2',
+          label: 'Day 02 — Finale',
+          getReply: () => {
+            const day2 = scheduleItems.filter((item) => item.day === 'day2');
+            if (!day2.length) return 'Day 02 schedule will be updated shortly.';
+            return (
+              'Day 02 — Finale:\n' +
+              day2.map((item) => `• ${item.time}: ${item.title}`).join('\n')
+            );
+          },
+          action: { label: 'Jump to Schedule', type: 'scroll', target: 'schedule' },
+        },
+        {
+          id: 'mentoring',
+          label: 'Mentoring & Judging',
+          getReply: () => {
+            const keyRounds = scheduleItems.filter((item) =>
+              /mentor|judg|ppt/i.test(`${item.title} ${item.desc}`)
+            );
+            if (!keyRounds.length) return 'Check the 24-Hour Run of Show section for mentoring and judging slots.';
+            return keyRounds
+              .map((item) => `• ${item.time} — ${item.title}: ${item.desc}`)
+              .join('\n');
+          },
+          action: { label: 'Jump to Schedule', type: 'scroll', target: 'schedule' },
+        },
+      ],
+    },
+    prizes: {
+      label: 'Prizes',
+      intro: 'Reading live prize details from the Prizes section:',
+      suboptions: [
+        {
+          id: 'prize-list',
+          label: 'Current Prize Details',
+          getReply: () => {
+            const { intro, items } = readLivePrizesInfo();
+            if (!items.length) return intro || 'Prize details are currently TBD.';
+            return `${intro ? `${intro}\n\n` : ''}${items.join('\n')}`;
+          },
+          action: { label: 'View Prizes Section', type: 'scroll', target: 'prizes' },
+        },
+      ],
+    },
+    sponsors: {
+      label: 'Sponsors & Venue',
+      intro: 'Live partner & sponsor data from Dimension 04 — Alliances:',
+      suboptions: [
+        {
+          id: 'current-sponsors',
+          label: 'Current Sponsors & Partners',
+          getReply: () => {
+            if (!currentSponsors.length) {
+              return 'Current sponsors & partners will be announced here soon.';
+            }
+            return (
+              `Current Sponsors & Partners (${currentSponsors.length}):\n` +
+              currentSponsors
+                .map((s) => {
+                  const linkStr = s.links?.[0]?.url ? ` (${s.links[0].url})` : '';
+                  return `• ${s.name} — ${s.role}${linkStr}${s.description ? `\n  ${s.description}` : ''}`;
+                })
+                .join('\n\n')
+            );
+          },
+          action: { label: 'View Sponsors Section', type: 'scroll', target: 'sponsors' },
+        },
+        {
+          id: 'past-sponsors',
+          label: 'Previous Sponsors',
+          getReply: () => {
+            const names = previousSponsors.map((b) => b.name).filter(Boolean);
+            if (!names.length) return 'Check the Previous Sponsors marquee on the website.';
+            return `Previous editions were supported by:\n${names.join(', ')}.`;
+          },
+          action: { label: 'View Brand Slider', type: 'scroll', target: 'sponsors' },
+        },
+        {
+          id: 'venue',
+          label: 'Campus & Location',
+          getReply: () => `Official Venue:\n${readLiveVenueInfo()}`,
+          action: { label: 'Jump to Footer', type: 'scroll', target: 'contact' },
+        },
+      ],
+    },
+    team: {
+      label: 'Team & Contact',
+      intro: 'Live leadership & contact info directly from the website:',
+      suboptions: [
+        {
+          id: 'contacts',
+          label: 'Contact Us & Partnerships',
+          getReply: () => {
+            const list = contactData?.contacts || [];
+            const heading = contactData?.heading || 'For any queries or updates, contact us at:';
+            if (!list.length) {
+              return `${heading}\nEmail: ${socials.email || 'hacked@bmu.edu.in'}`;
+            }
+            return (
+              `${heading}\n` +
+              list
+                .map(
+                  (c) =>
+                    `• ${c.name} (${c.role})${c.phone ? ` — ${c.phone}` : ''}${c.email ? ` • ${c.email}` : ''}`
+                )
+                .join('\n') +
+              (socials.email ? `\n\nOfficial Email: ${socials.email}` : '')
+            );
+          },
+          action: { label: 'Jump to Contact Section', type: 'scroll', target: 'contact' },
+        },
+        {
+          id: 'core-team',
+          label: 'Core Organizing Team',
+          getReply: () => {
+            if (!coreTeam.length) return 'Core Organizing Team details are listed in the Teams section.';
+            const byDept = new Map();
+            coreTeam.forEach((m) => {
+              const dept = (m.department || m.role || 'Core Team').trim();
+              if (!byDept.has(dept)) byDept.set(dept, []);
+              byDept.get(dept).push(m.name);
+            });
+            return (
+              `Core Organizing Team (${coreTeam.length} Leads across ${byDept.size} Departments):\n` +
+              Array.from(byDept.entries())
+                .map(([dept, names]) => `• ${dept}: ${names.join(', ')}`)
+                .join('\n')
+            );
+          },
+          action: { label: 'View Core Team', type: 'scroll', target: 'teams' },
+        },
+        {
+          id: 'socials',
+          label: 'Official Socials & Gallery',
+          getReply: () =>
+            `Connect with HACKED 5.0:\n• Email: ${socials.email || 'hacked@bmu.edu.in'}\n• Instagram & LinkedIn: available on the left glass sidebar and footer.\n• Also check out our Art & Visual Gallery for moments from previous editions!`,
+          action: { label: 'Open Visual Gallery', type: 'scroll', target: 'gallery' },
+        },
+      ],
+    },
+  };
+}
 
 const INITIAL_MESSAGE = {
   sender: 'amy',
-  text: 'Hi! I’m Amy, your Hacked 5.0 guide. Choose a topic below to explore accurate details about the event:',
+  text: 'Hi! I’m Amy, your live Hacked 5.0 guide. I read directly from the website so every answer stays up to date. Pick a topic below:',
 };
 
-export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
+export default function AmyChatbot({
+  onScrollToSection,
+  onOpenNotify,
+  scheduleItems = [],
+  currentSponsors = [],
+  previousSponsors = [],
+  coreTeam = [],
+  contactData,
+  socials = {},
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTopic, setActiveTopic] = useState(null);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
 
   const wrapperRef = useRef(null);
   const messagesEndRef = useRef(null);
+
+  const topics = buildLiveTopics({
+    scheduleItems,
+    currentSponsors,
+    previousSponsors,
+    coreTeam,
+    contactData,
+    socials,
+  });
 
   // Scroll latest reply into view cleanly inside the bounded chat area
   useEffect(() => {
@@ -200,7 +372,7 @@ export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
   }, [isOpen]);
 
   const handleSelectTopic = (topicKey) => {
-    const topic = AMY_TOPICS[topicKey];
+    const topic = topics[topicKey];
     if (!topic) return;
     setActiveTopic(topicKey);
     setMessages((prev) => [
@@ -211,10 +383,11 @@ export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
   };
 
   const handleSelectSuboption = (sub) => {
+    const liveReply = typeof sub.getReply === 'function' ? sub.getReply() : sub.reply;
     setMessages((prev) => [
       ...prev,
       { sender: 'user', text: sub.label },
-      { sender: 'amy', text: sub.reply, action: sub.action },
+      { sender: 'amy', text: liveReply, action: sub.action },
     ]);
   };
 
@@ -234,7 +407,7 @@ export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
     }
   };
 
-  const currentTopicData = activeTopic ? AMY_TOPICS[activeTopic] : null;
+  const currentTopicData = activeTopic ? topics[activeTopic] : null;
 
   return (
     <div
@@ -254,57 +427,61 @@ export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
               </span>
               <div>
                 <div className="font-cinzel text-sm tracking-[0.14em] text-white uppercase leading-none">
-                  AMY <span className="font-mono-code text-[10px] text-[#5CE1E6]">// GUIDE</span>
+                  AMY <span className="font-mono-code text-[10px] text-[#5CE1E6]">// LIVE GUIDE</span>
                 </div>
                 <div className="font-mono-code text-[10px] text-slate-400 mt-0.5">
-                  Verified Hacked 5.0 Info
+                  Reads Live Website Data
                 </div>
               </div>
             </div>
+
             <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={handleReset}
-                title="Reset conversation"
-                aria-label="Reset conversation"
-                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs"
-              >
-                ↺
-              </button>
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="px-2.5 py-1 rounded-full border border-white/15 bg-white/[0.05] text-[10px] font-mono-code uppercase tracking-wider text-slate-300 hover:text-white hover:border-white/35 transition-colors"
+                  title="Restart conversation"
+                >
+                  Reset
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                aria-label="Close Amy chat"
-                className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition-colors text-xs"
+                className="w-7 h-7 rounded-full border border-white/15 bg-white/[0.05] text-slate-300 hover:text-white hover:bg-white/15 flex items-center justify-center text-xs transition-colors"
+                aria-label="Close Amy assistant"
               >
                 ✕
               </button>
             </div>
           </div>
 
-          {/* Scrollable Messages Area */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5 text-xs sm:text-[12.5px] leading-relaxed">
+          {/* Scrollable Conversation Area (strictly bounded, never pushes header/footer off-screen) */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-3.5 py-3 space-y-2.5">
             {messages.map((msg, idx) => (
               <div
                 key={idx}
                 className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 whitespace-pre-line ${
+                  className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed whitespace-pre-line break-words ${
                     msg.sender === 'user'
                       ? 'bg-[#5CE1E6] text-[#030407] font-semibold rounded-br-sm'
-                      : 'bg-white/[0.06] border border-white/10 text-slate-200 rounded-bl-sm'
+                      : 'bg-white/[0.07] border border-white/12 text-slate-200 rounded-bl-sm'
                   }`}
                 >
                   {msg.text}
                 </div>
+
                 {msg.action && (
                   <button
                     type="button"
                     onClick={() => handleAction(msg.action)}
-                    className="mt-1.5 px-3 py-1 rounded-full bg-[#5CE1E6]/15 border border-[#5CE1E6]/40 text-[#5CE1E6] hover:bg-[#5CE1E6] hover:text-[#030407] font-mono-code text-[10px] uppercase tracking-wider transition-colors"
+                    className="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5CE1E6]/15 border border-[#5CE1E6]/40 text-[11px] font-mono-code text-[#5CE1E6] hover:bg-[#5CE1E6]/25 transition-colors"
                   >
-                    {msg.action.label} →
+                    <span>{msg.action.label}</span>
+                    <span>→</span>
                   </button>
                 )}
               </div>
@@ -312,66 +489,71 @@ export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Options & Sub-Options Panel (No free-text input) */}
-          <div className="shrink-0 p-3 border-t border-white/10 bg-[#05070D]/80">
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-mono-code text-[9.5px] tracking-[0.2em] uppercase text-slate-400">
-                {currentTopicData ? `${currentTopicData.label} • Sub-Topics` : 'Select a Topic'}
-              </span>
-              {currentTopicData && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTopic(null)}
-                  className="font-mono-code text-[10px] text-[#5CE1E6] hover:underline uppercase tracking-wider"
-                >
-                  ← All Topics
-                </button>
-              )}
-            </div>
-
+          {/* Fixed Bottom Menu: Options & Sub-Options ONLY (No free-text input) */}
+          <div className="shrink-0 p-3 border-t border-white/10 bg-[#060911]/95">
             {!currentTopicData ? (
-              <div className="grid grid-cols-2 gap-1.5">
-                {Object.entries(AMY_TOPICS).map(([key, topic]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => handleSelectTopic(key)}
-                    className="px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-[#5CE1E6]/20 border border-white/10 hover:border-[#5CE1E6]/55 text-[11px] font-mono-code text-slate-200 hover:text-white transition-all text-left truncate"
-                  >
-                    {topic.label}
-                  </button>
-                ))}
+              <div>
+                <div className="font-mono-code text-[10px] tracking-[0.18em] uppercase text-slate-400 mb-2 px-0.5">
+                  Select a Topic
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {Object.entries(topics).map(([key, topic]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => handleSelectTopic(key)}
+                      className="px-3 py-2 rounded-xl bg-white/[0.05] border border-white/12 hover:border-[#5CE1E6]/60 hover:bg-[#5CE1E6]/10 text-left text-[11.5px] font-medium text-slate-200 hover:text-white transition-all flex items-center justify-between gap-1"
+                    >
+                      <span className="truncate">{topic.label}</span>
+                      <span className="text-[#5CE1E6] text-[10px] shrink-0">›</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-1.5">
-                {currentTopicData.suboptions.map((sub) => (
+              <div>
+                <div className="flex items-center justify-between mb-2 px-0.5">
+                  <span className="font-mono-code text-[10px] tracking-[0.18em] uppercase text-[#5CE1E6]">
+                    {currentTopicData.label}
+                  </span>
                   <button
-                    key={sub.id}
                     type="button"
-                    onClick={() => handleSelectSuboption(sub)}
-                    className="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#5CE1E6]/20 border border-white/12 hover:border-[#5CE1E6]/60 text-[11px] font-mono-code text-slate-200 hover:text-white transition-all"
+                    onClick={() => setActiveTopic(null)}
+                    className="font-mono-code text-[10px] uppercase tracking-wider text-slate-400 hover:text-white transition-colors"
                   >
-                    {sub.label}
+                    ← All Topics
                   </button>
-                ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-[120px] overflow-y-auto">
+                  {currentTopicData.suboptions.map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => handleSelectSuboption(sub)}
+                      className="px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 hover:border-[#5CE1E6]/70 hover:bg-[#5CE1E6]/15 text-[11px] font-medium text-slate-200 hover:text-white transition-all"
+                    >
+                      {sub.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Clay Robot Launcher ("Amy") */}
-      <div className="pointer-events-auto flex flex-col items-end gap-1.5 shrink-0">
+      {/* Docked Clay Robot Launcher — Expands smoothly when clicked */}
+      <div className="pointer-events-auto relative flex flex-col items-end">
         {!isOpen && (
-          <div className="px-3 py-1 rounded-full bg-[#080B14]/90 border border-[#5CE1E6]/40 backdrop-blur-md shadow-lg font-mono-code text-[10px] tracking-widest uppercase text-[#5CE1E6] flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#5CE1E6] animate-pulse" />
-            <span>Ask Amy</span>
+          <div className="mb-1.5 px-3 py-1 rounded-full bg-[#0A0E17]/90 border border-[#5CE1E6]/40 text-[10px] font-mono-code tracking-wider text-[#5CE1E6] uppercase shadow-lg">
+            • Ask Amy
           </div>
         )}
+
         <div
-          onClick={() => setIsOpen((prev) => !prev)}
           role="button"
           tabIndex={0}
+          onClick={() => setIsOpen((prev) => !prev)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -379,47 +561,35 @@ export default function AmyChatbot({ onScrollToSection, onOpenNotify }) {
             }
           }}
           aria-label={isOpen ? 'Close Amy chatbot' : 'Open Amy chatbot'}
-          title="Tap Amy to explore Hacked 5.0!"
-          className={`relative rounded-2xl sm:rounded-3xl overflow-hidden border transition-all duration-500 ease-out cursor-pointer ${
+          className={`relative rounded-3xl overflow-hidden cursor-pointer border-2 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             isOpen
-              ? 'w-[144px] h-[108px] sm:w-[220px] sm:h-[164px] border-[#9E587C]/60 shadow-[0_18px_50px_rgba(74,59,120,0.35),0_0_24px_rgba(92,225,230,0.2)]'
-              : 'w-[104px] h-[80px] sm:w-[164px] sm:h-[124px] border-[#5CE1E6]/40 hover:border-[#9E587C]/70 hover:scale-[1.04] shadow-[0_14px_40px_rgba(0,0,0,0.75),0_0_18px_rgba(74,59,120,0.3)]'
+              ? 'w-[138px] h-[108px] sm:w-[215px] sm:h-[175px] border-[#5CE1E6]/70 shadow-[0_18px_46px_rgba(38,43,71,0.55),0_0_24px_rgba(92,225,230,0.2)]'
+              : 'w-[96px] h-[80px] sm:w-[138px] sm:h-[112px] border-white/20 hover:border-[#5CE1E6]/65 hover:scale-105 shadow-[0_14px_35px_rgba(0,0,0,0.75)]'
           }`}
         >
           <ClayRobot
             background={{
-              top: '#262B47',
-              bottom: '#5A3B58',
-              shadow: '#121526',
-              shadowDepth: 65,
+              top: isOpen ? '#262B47' : '#252B3F',
+              floor: isOpen ? '#5A3B58' : '#3C2F47',
+              shadow: '#171226',
+              shadowDepth: 48,
             }}
+            scale={isOpen ? 122 : 108}
+            placement={{ x: 0, y: 12, angle: 0, tilt: 0 }}
+            animate={true}
+            delay={0.2}
+            response={{ scope: 'page', headTurn: 6, eyeSlide: 6, follow: 6, hop: 7 }}
+            walk={true}
+            wave={true}
+            glance={5}
+            blink={true}
+            walkSpeed={5}
             colors={{
               clay: '#7CAEC2',
               visor: '#0D1324',
               eyes: '#5CE1E6',
             }}
-            scale={isOpen ? 110 : 102}
-            placement={{ x: 0, y: 0, angle: 0, tilt: 0 }}
-            animate={true}
-            delay={0.2}
-            response={{
-              track: 'page',
-              headTurn: 7,
-              eyeTravel: 6,
-              followSpeed: 6,
-              hop: 6,
-            }}
-            walk={true}
-            walkSpeed={5}
-            wave={true}
-            glance={5}
-            blink={true}
-            advanced={{
-              eyeGlow: 0.9,
-              sunStrength: 1.15,
-              skyStrength: 1.1,
-            }}
-            style={{ width: '100%', height: '100%' }}
+            style={{ width: '100%', height: '100%', aspectRatio: 'auto' }}
           />
         </div>
       </div>
