@@ -1734,13 +1734,23 @@ function HackedAppContent() {
                 Current Sponsors & Partners
               </h2>
             </div>
+            <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+              <a
+                href={`${BASE_URL}HACKED 5.0 Sponsorship Prospectus.pdf`}
+                download="HACKED 5.0 Sponsorship Prospectus.pdf"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/40 text-white font-bold text-xs tracking-wider uppercase hover:border-[#5CE1E6] hover:text-[#5CE1E6] transition-colors"
+              >
+                View Sponsorship Prospectus
+              </a>
             <a
+              
               href={`mailto:${ASSETS.socials.email}?subject=Hacked%205.0%20Sponsorship%20Inquiry`}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#030407] font-bold text-xs tracking-wider uppercase hover:bg-[#5CE1E6] transition-colors self-start md:self-auto"
             >
               <span>Become a Sponsor</span>
               <Icons.Mail className="w-4 h-4" />
             </a>
+            </div>
           </div>
 
           <div className="mb-16 border-t border-white/20">
