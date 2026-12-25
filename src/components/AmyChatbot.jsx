@@ -427,7 +427,7 @@ export default function AmyChatbot({
               </span>
               <div>
                 <div className="font-cinzel text-sm tracking-[0.14em] text-white uppercase leading-none">
-                  AMY <span className="font-mono-code text-[10px] text-[#5CE1E6]">// LIVE GUIDE</span>
+                  AMY <span className="font-mono-code text-[10px] text-[#5CE1E6]">LIVE GUIDE</span>
                 </div>
                 <div className="font-mono-code text-[10px] text-slate-400 mt-0.5">
                   Reads Live Website Data

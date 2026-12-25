@@ -927,9 +927,9 @@ function HackedAppContent() {
             </span>
           </button>
 
-          {/* Right Pill: BMU + SATA (tablet/desktop) + Burger Menu (BMU & SATA also shown inside burger menu) */}
+          {/* Right Pill: BMU + ACMBMU + SATA (tablet/desktop) + Burger Menu (BMU, ACMBMU & SATA also shown inside burger menu) */}
           <div className="pointer-events-auto flex items-center gap-2.5 md:gap-3.5 lg:gap-5 rounded-l-full pl-3.5 md:pl-5 lg:pl-7 pr-3 md:pr-4 lg:pr-6 py-2 lg:py-3 bg-[#0A0C12]/90 backdrop-blur-xl border-y border-l border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-            <div className="hidden sm:flex items-center gap-3 md:gap-4 lg:gap-5">
+            <div className="hidden sm:flex items-center gap-2.5 md:gap-3.5 lg:gap-4">
               <NavbarLogo
                 slug="bmu"
                 alt="BML Munjal University"
@@ -937,6 +937,14 @@ function HackedAppContent() {
                 fallbackSub="UNIVERSITY"
                 className="h-6 md:h-7 lg:h-9"
               />
+              <span className="w-px h-6 lg:h-8 bg-white/25 shrink-0" aria-hidden="true" />
+              <NavbarLogo
+                slug="acmlogo"
+                alt="ACM BMU"
+                fallbackTitle="ACM"
+                className="h-6 md:h-7 lg:h-9"
+              />
+              <span className="w-px h-6 lg:h-8 bg-white/25 shrink-0" aria-hidden="true" />
               <NavbarLogo
                 slug="sata"
                 alt="SATA"
@@ -1069,7 +1077,7 @@ function HackedAppContent() {
                       <span>LinkedIn</span>
                     </a>
                   </div>
-                  <div className="mt-1 pt-2.5 border-t border-white/10 flex items-center justify-center gap-4">
+                  <div className="mt-1 pt-2.5 border-t border-white/10 flex items-center justify-center gap-3">
                     <NavbarLogo
                       slug="bmu"
                       alt="BML Munjal University"
@@ -1077,7 +1085,14 @@ function HackedAppContent() {
                       fallbackSub="UNIVERSITY"
                       className="h-6"
                     />
-                    <span className="w-px h-5 bg-white/15 shrink-0" aria-hidden="true" />
+                    <span className="w-px h-5 bg-white/20 shrink-0" aria-hidden="true" />
+                    <NavbarLogo
+                      slug="acmlogo"
+                      alt="ACM BMU"
+                      fallbackTitle="ACM"
+                      className="h-6"
+                    />
+                    <span className="w-px h-5 bg-white/20 shrink-0" aria-hidden="true" />
                     <NavbarLogo
                       slug="sata"
                       alt="SATA"
@@ -1103,7 +1118,7 @@ function HackedAppContent() {
         <div className="hero-shade" aria-hidden="true" />
 
         <div className="hero-content">
-          <p className="hero-presenter font-mono-code">SATA PRESENTS</p>
+          <p className="hero-presenter font-mono-code">SATA &amp; ACM PRESENT</p>
           <div
             ref={heroLogoRef}
             className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -1151,7 +1166,7 @@ function HackedAppContent() {
           <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center mb-16 sm:mb-20">
             <div className="lg:col-span-7">
               <p className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] mb-4">
-                // EVENT THEME • 67TH MILESTONE × HERO&apos;S CHALLENGE 2027
+                EVENT THEME • 67TH MILESTONE × HERO&apos;S CHALLENGE 2027
               </p>
               <h2 className="font-cinzel text-4xl sm:text-6xl font-bold tracking-[0.12em] text-white uppercase chromatic-text mb-6">
                 INTO THE UNKNOWN
@@ -1159,12 +1174,13 @@ function HackedAppContent() {
               <div className="space-y-4 text-sm sm:text-base leading-relaxed text-slate-300">
                 <p>
                   As our flagship contribution to <span className="text-white font-semibold">67th Milestone × Hero&apos;s Challenge 2027</span>, the{' '}
-                  <span className="text-white font-semibold">Science And Technology Appreciation Club (SATA)</span> at{' '}
-                  <span className="text-white font-semibold">BML Munjal University</span> is organizing{' '}
+                  <span className="text-white font-semibold">Science And Technology Appreciation Club (SATA)</span> and{' '}
+                  <span className="text-white font-semibold">Association for Computing Machinery (ACM)</span> at{' '}
+                  <span className="text-white font-semibold">BML Munjal University</span> are organizing{' '}
                   <span className="text-[#5CE1E6] font-semibold">HACKED 5.0</span> — a national-scale, 24-hour All-India Hackathon.
                 </p>
                 <p>
-                  As the sole flagship event organized by SATA during the fest, our entire team channels complete technical, operational, and creative bandwidth into bringing together student developers, designers, engineers, and problem-solvers from colleges across India to conceptualize, build, and pitch functional prototypes within a continuous 24-hour sprint.
+                  As the sole flagship event organized by SATA and ACM during the fest, our entire team channels complete technical, operational, and creative bandwidth into bringing together student developers, designers, engineers, and problem-solvers from colleges across India to conceptualize, build, and pitch functional prototypes within a continuous 24-hour sprint.
                 </p>
               </div>
             </div>
@@ -1231,13 +1247,13 @@ function HackedAppContent() {
           {/* PART 3: WHY "INTO THE UNKNOWN"? + 3 CORE REASONS */}
           <div data-reveal className="pt-12 border-t border-white/15">
             <p className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] mb-4">
-              // THEME RATIONALE — SATA CORE TEAM
+              THEME RATIONALE — SATA &amp; ACM CORE TEAM
             </p>
             <h2 className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight mb-5">
               Why “INTO THE UNKNOWN”?
             </h2>
             <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-slate-300">
-              After sitting down and deliberating intensively for several weeks, the SATA core team finalized{' '}
+              After sitting down and deliberating intensively for several weeks, the SATA and ACM core team finalized{' '}
               <span className="text-white font-semibold">INTO THE UNKNOWN</span> as the official theme for HACKED 5.0 for three core reasons:
             </p>
 
@@ -1247,7 +1263,7 @@ function HackedAppContent() {
                   number: '01',
                   title: 'Breaking Past Predefined Tracks',
                   subtitle: 'Uncharted Territory',
-                  text: 'Most hackathons confine builders to narrow, predictable prompts. The SATA team wanted the fifth edition of HACKED to capture the thrill of stepping beyond familiar boundaries — challenging participants to venture into uncharted territory and build something nobody has seen yet.',
+                  text: 'Most hackathons confine builders to narrow, predictable prompts. The SATA and ACM team wanted the fifth edition of HACKED to capture the thrill of stepping beyond familiar boundaries — challenging participants to venture into uncharted territory and build something nobody has seen yet.',
                 },
                 {
                   number: '02',
@@ -1259,7 +1275,7 @@ function HackedAppContent() {
                   number: '03',
                   title: 'A Milestone Leap (5.0)',
                   subtitle: 'Elevating the Benchmark',
-                  text: 'Reaching the 5.0 edition marks a major evolution in scale and ambition for SATA, reflecting both the fearless mindset we expect from participants and our team’s commitment to elevating the technical benchmark of the fest.',
+                  text: 'Reaching the 5.0 edition marks a major evolution in scale and ambition for SATA and ACM, reflecting both the fearless mindset we expect from participants and our team’s commitment to elevating the technical benchmark of the fest.',
                 },
               ].map((pillar) => (
                 <article
@@ -1267,7 +1283,7 @@ function HackedAppContent() {
                   className="grid grid-cols-1 md:grid-cols-[80px_1fr_1.35fr] gap-5 md:gap-8 py-10 sm:py-12 border-b border-white/15"
                 >
                   <span className="font-mono-code text-sm text-[#5CE1E6]">
-                    {pillar.number} //
+                    {pillar.number}
                   </span>
                   <div>
                     <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight text-white">
@@ -1295,7 +1311,7 @@ function HackedAppContent() {
         <div data-reveal className="max-w-7xl mx-auto px-4 sm:px-8 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
-              // DIMENSION 01.5 — VISUAL ARCHIVE
+              DIMENSION 01.5 — VISUAL ARCHIVE
             </span>
             <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.12em] text-white uppercase">
               Art &amp; Visual Gallery
@@ -1492,7 +1508,7 @@ function HackedAppContent() {
             className="text-center mb-12 sm:mb-14"
           >
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
-              // DIMENSION 02 — CHRONOLOGY
+              DIMENSION 02 — CHRONOLOGY
             </span>
             <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase mb-4">
               24-Hour Run of Show
@@ -1680,23 +1696,42 @@ function HackedAppContent() {
         <div data-reveal className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#FFB347] block mb-2">
-              // DIMENSION 03 — PRIZES
+              DIMENSION 03 — PRIZES
             </span>
             <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase mb-4">
               Prizes
             </h2>
             <p className="max-w-2xl mx-auto text-slate-400 text-sm sm:text-base">
-              First, second and third place prize details are TBD. Confirmed details will be announced here.
+              Compete for a total prize pool of ₹1,00,000 across the top three winning teams.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {['First Place', 'Second Place', 'Third Place'].map((place, index) => (
-              <article key={place} className="min-w-0 rounded-2xl border border-white/15 bg-[#0A0D14] p-8">
-                <p className="font-mono-code text-sm text-slate-400 mb-6">0{index + 1} //</p>
-                <h3 className="text-xl font-semibold mb-5">{place}</h3>
-                <p className="font-mono-code text-3xl text-[#5CE1E6] mb-3">TBD</p>
-                <p className="text-sm text-slate-400">Prize details to be confirmed.</p>
+            {[
+              {
+                place: 'First Place',
+                amount: '₹50,000',
+                desc: 'Cash prize for the overall winning team.',
+                accent: 'text-[#FFB347]',
+              },
+              {
+                place: 'Second Place',
+                amount: '₹30,000',
+                desc: 'Cash prize for the first runner-up team.',
+                accent: 'text-[#5CE1E6]',
+              },
+              {
+                place: 'Third Place',
+                amount: '₹20,000',
+                desc: 'Cash prize for the second runner-up team.',
+                accent: 'text-[#FF4D8D]',
+              },
+            ].map((prize, index) => (
+              <article key={prize.place} className="min-w-0 rounded-2xl border border-white/15 bg-[#0A0D14] p-8">
+                <p className="font-mono-code text-sm text-slate-400 mb-6">0{index + 1}</p>
+                <h3 className="text-xl font-semibold mb-5">{prize.place}</h3>
+                <p className={`font-mono-code text-3xl ${prize.accent} mb-3`}>{prize.amount}</p>
+                <p className="text-sm text-slate-400">{prize.desc}</p>
               </article>
             ))}
           </div>
@@ -1728,7 +1763,7 @@ function HackedAppContent() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
             <div>
               <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#FF4D8D] block mb-2">
-                // DIMENSION 04 — ALLIANCES
+                DIMENSION 04 — ALLIANCES
               </span>
               <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.12em] text-white uppercase">
                 Current Sponsors & Partners
@@ -1863,7 +1898,7 @@ function HackedAppContent() {
         <div data-reveal className="max-w-7xl mx-auto">
           <div className="text-center mb-8 sm:mb-10">
             <span className="font-mono-code text-xs tracking-[0.25em] uppercase text-[#5CE1E6] block mb-2">
-              // DIMENSION 05 — COMMAND CREW
+              DIMENSION 05 — COMMAND CREW
             </span>
             <h2 className="font-cinzel text-3xl sm:text-5xl font-bold tracking-[0.14em] text-white uppercase mb-3">
               Core Organizing Team
@@ -2026,7 +2061,7 @@ function HackedAppContent() {
           <div className="pointer-events-auto text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <span className="font-mono-code text-[11px] tracking-[0.25em] uppercase text-[#5CE1E6] block mb-1.5">
-                // CONTACT US &amp; PARTNERSHIPS
+                CONTACT US &amp; PARTNERSHIPS
               </span>
               <h2 className="text-xl sm:text-2xl text-white">
                 {contactData.heading}

@@ -232,8 +232,8 @@ export default function TeamMemberLightbox({ members, activeIndex, onChangeIndex
                             <span className="t-value">BML Munjal Univ.</span>
                           </div>
                           <div className="t-detail-item">
-                            <span className="t-label">Organizing Club</span>
-                            <span className="t-value">SATA</span>
+                            <span className="t-label">Organizing Clubs</span>
+                            <span className="t-value">SATA &amp; ACM</span>
                           </div>
                           <div className="t-detail-item">
                             <span className="t-label">Edition</span>

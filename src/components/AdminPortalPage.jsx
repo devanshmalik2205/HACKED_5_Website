@@ -579,7 +579,7 @@ export default function AdminPortalPage() {
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div>
                     <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-[#5CE1E6] block mb-1">
-                      // MODULE 01 — ALLIANCES
+                      MODULE 01 — ALLIANCES
                     </span>
                     <h2 className="font-cinzel text-2xl sm:text-3xl font-bold tracking-[0.1em] uppercase text-white">
                       {editingSponsorId ? 'Edit Sponsor / Partner' : 'Add Current Sponsor & Partner'}
@@ -903,7 +903,7 @@ export default function AdminPortalPage() {
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div>
                     <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-[#FF4D8D] block mb-1">
-                      // MODULE 02 — COMMAND CREW
+                      MODULE 02 — COMMAND CREW
                     </span>
                     <h2 className="font-cinzel text-2xl sm:text-3xl font-bold tracking-[0.1em] uppercase text-white">
                       {editingTeamId ? 'Edit Team Member' : 'Add Core Organizing Team Member'}
@@ -1206,7 +1206,7 @@ export default function AdminPortalPage() {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <span className="font-mono-code text-[11px] tracking-[0.22em] uppercase text-emerald-400 block mb-1">
-                      // MODULE 03 — CONTACT US &amp; PARTNERSHIPS
+                      MODULE 03 — CONTACT US &amp; PARTNERSHIPS
                     </span>
                     <h2 className="font-cinzel text-2xl sm:text-3xl font-bold tracking-[0.1em] uppercase text-white">
                       {editingContactId ? 'Edit Contact Card' : 'Manage Contact Us & Partnerships'}
@@ -1382,7 +1382,7 @@ export default function AdminPortalPage() {
                     </div>
 
                     <p className="mt-6 pt-3 border-t border-white/10 font-mono-code text-[10px] text-slate-500">
-                      Syncs live to the footer &ldquo;// CONTACT US &amp; PARTNERSHIPS&rdquo; section and burger menu.
+                      Syncs live to the footer &ldquo;CONTACT US &amp; PARTNERSHIPS&rdquo; section and burger menu.
                     </p>
                   </div>
                 </form>
