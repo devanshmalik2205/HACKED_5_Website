@@ -8,7 +8,6 @@ Row 1 (moves Left -> Right):
   - jetbrains.(svg|png|webp|jpg)
   - devfolio.(svg|png|webp|jpg)
   - unstop.(svg|png|webp|jpg)
-  - red-bull.(svg|png|webp|jpg)
   - polygon.(svg|png|webp|jpg)
 
 Row 2 (moves Right -> Left):

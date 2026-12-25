@@ -759,7 +759,6 @@ function HackedAppContent() {
     { name: 'JetBrains', slug: 'jetbrains' },
     { name: 'Devfolio', slug: 'devfolio' },
     { name: 'Unstop', slug: 'unstop' },
-    { name: 'Red Bull', slug: 'red-bull' },
     { name: 'Matic (Polygon)', slug: 'polygon' },
   ];
 
