@@ -1599,13 +1599,18 @@ export default function ClayRobot({
         }
         document.addEventListener("visibilitychange", onVisibility)
 
-        const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-        reduceMotion = mq.matches
+        const mq = typeof window.matchMedia === "function"
+            ? window.matchMedia("(prefers-reduced-motion: reduce)")
+            : null
+        reduceMotion = mq ? mq.matches : false
         const onMQ = (ev: MediaQueryListEvent) => {
             reduceMotion = ev.matches
             wake()
         }
-        mq.addEventListener("change", onMQ)
+        if (mq) {
+            if (typeof mq.addEventListener === "function") mq.addEventListener("change", onMQ)
+            else if (typeof mq.addListener === "function") mq.addListener(onMQ)
+        }
 
         const record = (e: PointerEvent) => {
             if (e.clientX === ptrX && e.clientY === ptrY && ptrSeen) return
@@ -1681,7 +1686,10 @@ export default function ClayRobot({
             if (ro) ro.disconnect()
             if (io) io.disconnect()
             document.removeEventListener("visibilitychange", onVisibility)
-            mq.removeEventListener("change", onMQ)
+            if (mq) {
+                if (typeof mq.removeEventListener === "function") mq.removeEventListener("change", onMQ)
+                else if (typeof mq.removeListener === "function") mq.removeListener(onMQ)
+            }
             window.removeEventListener("pointermove", onWinMove)
             document.removeEventListener("mouseout", onDocLeave)
             window.removeEventListener("blur", onBlur)

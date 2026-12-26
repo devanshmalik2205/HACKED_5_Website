@@ -3,25 +3,46 @@
 const RELOAD_KEY = 'hacked5_reloaded_version';
 const CHECK_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
+function isInAppBrowser() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|Snapchat|TikTok|BytedanceWebview|; wv\)/i.test(ua);
+}
+
+function canUseSessionStorage() {
+  try {
+    const testKey = '__hacked5_ss_test__';
+    window.sessionStorage.setItem(testKey, '1');
+    const ok = window.sessionStorage.getItem(testKey) === '1';
+    window.sessionStorage.removeItem(testKey);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 async function clearBrowserCaches() {
   try {
-    if ('caches' in window) {
+    if ('caches' in window && window.caches?.keys) {
       const keys = await window.caches.keys();
       await Promise.all(keys.map((k) => window.caches.delete(k)));
     }
   } catch {
-    // Ignore storage access errors in restricted/private contexts
+    // Ignore storage access errors in restricted/private/in-app contexts
   }
 }
 
 async function performFreshReload(targetVersion) {
+  // Never force-reload in Instagram/Facebook/WhatsApp in-app browsers (avoids WebView cache reload loops)
+  if (isInAppBrowser() || !canUseSessionStorage()) return;
+
   try {
     if (window.sessionStorage.getItem(RELOAD_KEY) === targetVersion) {
       return; // Infinite-loop guard: already reloaded for this version
     }
     window.sessionStorage.setItem(RELOAD_KEY, targetVersion);
   } catch {
-    // Ignore sessionStorage errors
+    return;
   }
 
   await clearBrowserCaches();
@@ -29,7 +50,7 @@ async function performFreshReload(targetVersion) {
 }
 
 async function checkForNewVersion() {
-  if (typeof window === 'undefined' || !import.meta.env.PROD) return;
+  if (typeof window === 'undefined' || !import.meta.env.PROD || isInAppBrowser()) return;
 
   const currentVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : null;
   if (!currentVersion) return;
@@ -48,7 +69,6 @@ async function checkForNewVersion() {
     if (latestVersion && latestVersion !== currentVersion) {
       await performFreshReload(latestVersion);
     } else if (latestVersion === currentVersion) {
-      // Clear guard once we are confirmed on the latest version
       try {
         window.sessionStorage.removeItem(RELOAD_KEY);
       } catch {
@@ -62,6 +82,9 @@ async function checkForNewVersion() {
 
 export function initAutoUpdate() {
   if (typeof window === 'undefined' || !import.meta.env.PROD) return;
+
+  // Skip automatic reload loops inside Instagram / social in-app WebViews
+  if (isInAppBrowser()) return;
 
   // 1. Check immediately on initial page load
   checkForNewVersion();

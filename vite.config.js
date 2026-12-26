@@ -26,6 +26,10 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(BUILD_VERSION),
   },
+  build: {
+    target: 'es2020',
+    cssTarget: 'safari14',
+  },
   server: {
     proxy: {
       '/api': {

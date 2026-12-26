@@ -366,6 +366,24 @@ const ThemeGifSlot = ({ slug, alt, label, accent = '#5CE1E6', className = '' }) 
 };
 
 /**
+ * Silent boundary for decorative WebGL shaders so older WebViews (e.g. Instagram
+ * in-app browser) never crash the main page if a GPU/WebGL2 shader fails.
+ */
+class SafeWebGL extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed) return this.props.fallback ?? null;
+    return this.props.children;
+  }
+}
+
+/**
  * Mounts heavy WebGL shaders only while near the viewport so Chrome/Edge never
  * hits the active WebGL context limit or wastes GPU frames off-screen.
  */
@@ -392,7 +410,7 @@ const ViewportMount = ({ children, rootMargin = '220px 0px', className = 'w-full
 
   return (
     <div ref={ref} className={className}>
-      {mounted ? children : null}
+      {mounted ? <SafeWebGL>{children}</SafeWebGL> : null}
     </div>
   );
 };
@@ -430,6 +448,8 @@ const ViewportVideo = ({ src, className, preload = 'metadata', ...rest }) => {
       loop
       muted
       playsInline
+      webkit-playsinline="true"
+      x5-playsinline="true"
       preload={preload}
       className={className}
       {...rest}
@@ -536,7 +556,7 @@ function HackedAppContent() {
     };
   }, []);
 
-  // Scroll-reveal animation observer for [data-reveal] elements
+  // Scroll-reveal animation observer for [data-reveal] elements (with WebView failsafe)
   useEffect(() => {
     const nodes = document.querySelectorAll('[data-reveal]');
     if (!nodes.length) return;
@@ -553,10 +573,20 @@ function HackedAppContent() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px 80px 0px' }
     );
     nodes.forEach((n) => io.observe(n));
-    return () => io.disconnect();
+
+    // Failsafe for Instagram/social in-app WebViews where IntersectionObserver
+    // can miss initial viewport checks during sheet-open transitions
+    const failsafe = window.setTimeout(() => {
+      nodes.forEach((n) => n.classList.add('is-visible'));
+    }, 1200);
+
+    return () => {
+      window.clearTimeout(failsafe);
+      io.disconnect();
+    };
   }, []);
 
   // Preload optimized gallery images on idle so the carousel appears instantly on scroll (supports .jpg and .JPG)
@@ -2192,16 +2222,18 @@ function HackedAppContent() {
       {/* =====================================================================
           AMY — INTERACTIVE CLAY ROBOT CHATBOT (BOTTOM RIGHT)
       ====================================================================== */}
-      <AmyChatbot
-        onScrollToSection={scrollToSection}
-        onOpenNotify={() => setIsNotifyOpen(true)}
-        scheduleItems={scheduleItems}
-        currentSponsors={currentSponsors}
-        previousSponsors={[...previousSponsorsRow1, ...previousSponsorsRow2]}
-        coreTeam={coreTeam}
-        contactData={contactData}
-        socials={ASSETS.socials}
-      />
+      <SafeWebGL>
+        <AmyChatbot
+          onScrollToSection={scrollToSection}
+          onOpenNotify={() => setIsNotifyOpen(true)}
+          scheduleItems={scheduleItems}
+          currentSponsors={currentSponsors}
+          previousSponsors={[...previousSponsorsRow1, ...previousSponsorsRow2]}
+          coreTeam={coreTeam}
+          contactData={contactData}
+          socials={ASSETS.socials}
+        />
+      </SafeWebGL>
     </div>
   );
 }
