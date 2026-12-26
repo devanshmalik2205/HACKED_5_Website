@@ -5,6 +5,7 @@ import {
   isAdminAuthenticated,
   setAdminAuthenticated,
 } from '../lib/sponsorsStore';
+import { setStoredAdminPasscode } from '../lib/contentApi';
 
 export default function AdminPortalModal({ isOpen, onClose }) {
   const [passcode, setPasscode] = useState('');
@@ -41,6 +42,7 @@ export default function AdminPortalModal({ isOpen, onClose }) {
     e.preventDefault();
     if (passcode === ADMIN_PASSCODE) {
       setAdminAuthenticated(true);
+      setStoredAdminPasscode(passcode);
       setError('');
       setPasscode('');
       openPortalWindow();

@@ -1,4 +1,4 @@
-import { buildPhoneHref } from './teamStore';
+import { buildPhoneHref } from './teamStore.js';
 
 export const CONTACTS_STORAGE_KEY = 'hacked5_contacts_v2';
 export const CONTACTS_UPDATED_EVENT = 'hacked5:contacts-updated';

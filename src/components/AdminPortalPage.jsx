@@ -46,6 +46,13 @@ import {
   resetContacts,
   saveContacts,
 } from '../lib/contactsStore';
+import {
+  fetchRemoteContent,
+  pushContactsToDb,
+  pushSponsorsToDb,
+  pushTeamToDb,
+  setStoredAdminPasscode,
+} from '../lib/contentApi';
 
 const EMPTY_SPONSOR_FORM = {
   name: '',
@@ -103,10 +110,34 @@ export default function AdminPortalPage() {
   const [contactForm, setContactForm] = useState(EMPTY_CONTACT_FORM);
   const [editingContactId, setEditingContactId] = useState(null);
   const [contactNotice, setContactNotice] = useState('');
+  const [dbStatus, setDbStatus] = useState('checking'); // 'checking' | 'connected' | 'local'
 
   useEffect(() => {
     document.title = 'Admin Portal — HACKED 5.0';
   }, []);
+
+  useEffect(() => {
+    if (!authed) return;
+    let cancelled = false;
+    setDbStatus('checking');
+    fetchRemoteContent().then((remote) => {
+      if (cancelled) return;
+      if (remote) {
+        if (Array.isArray(remote.sponsors)) setSponsors(remote.sponsors);
+        if (Array.isArray(remote.team)) setTeam(remote.team);
+        if (remote.contactsData) {
+          setContactsData(remote.contactsData);
+          setContactHeadingInput(remote.contactsData.heading || '');
+        }
+        setDbStatus('connected');
+      } else {
+        setDbStatus('local');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [authed]);
 
   const resolvedLogoUrl = toGoogleDriveImageUrl(sponsorForm.logoInput);
   const resolvedTeamPhoto = resolveTeamPhotoPath(teamForm.photoInput);
@@ -123,6 +154,7 @@ export default function AdminPortalPage() {
     e.preventDefault();
     if (passcode === ADMIN_PASSCODE) {
       setAdminAuthenticated(true);
+      setStoredAdminPasscode(passcode);
       setAuthed(true);
       setAuthError('');
       setPasscode('');
@@ -133,9 +165,34 @@ export default function AdminPortalPage() {
 
   const handleLock = () => {
     setAdminAuthenticated(false);
+    setStoredAdminPasscode('');
     setAuthed(false);
     setPasscode('');
     setAuthError('');
+  };
+
+  const syncSponsorsDb = async (updated, baseMsg) => {
+    setSponsors(updated);
+    saveSponsors(updated);
+    const res = await pushSponsorsToDb(updated);
+    setDbStatus(res.synced ? 'connected' : 'local');
+    setSponsorNotice(res.synced ? `${baseMsg} (saved to Neon DB).` : `${baseMsg} (local cache — API offline).`);
+  };
+
+  const syncTeamDb = async (updated, baseMsg) => {
+    setTeam(updated);
+    saveTeam(updated);
+    const res = await pushTeamToDb(updated);
+    setDbStatus(res.synced ? 'connected' : 'local');
+    setTeamNotice(res.synced ? `${baseMsg} (saved to Neon DB).` : `${baseMsg} (local cache — API offline).`);
+  };
+
+  const syncContactsDb = async (nextData, baseMsg) => {
+    setContactsData(nextData);
+    saveContacts(nextData);
+    const res = await pushContactsToDb(nextData);
+    setDbStatus(res.synced ? 'connected' : 'local');
+    setContactNotice(res.synced ? `${baseMsg} (saved to Neon DB).` : `${baseMsg} (local cache — API offline).`);
   };
 
   // ── Sponsors handlers ──────────────────────────────────────────────────────
@@ -180,14 +237,14 @@ export default function AdminPortalPage() {
       ? sponsors.map((s) => (s.id === editingSponsorId ? nextEntry : s))
       : [...sponsors, nextEntry];
 
-    setSponsors(updated);
-    saveSponsors(updated);
+    const wasEditing = Boolean(editingSponsorId);
     setSponsorForm(EMPTY_SPONSOR_FORM);
     setEditingSponsorId(null);
-    setSponsorNotice(
-      editingSponsorId
-        ? `Updated "${nextEntry.name}" — live site synced.`
-        : `Added "${nextEntry.name}" to Current Sponsors & Partners.`
+    syncSponsorsDb(
+      updated,
+      wasEditing
+        ? `Updated "${nextEntry.name}"`
+        : `Added "${nextEntry.name}" to Current Sponsors & Partners`
     );
   };
 
@@ -209,21 +266,18 @@ export default function AdminPortalPage() {
 
   const handleDeleteSponsor = (id) => {
     const updated = sponsors.filter((s) => s.id !== id);
-    setSponsors(updated);
-    saveSponsors(updated);
     if (editingSponsorId === id) {
       setEditingSponsorId(null);
       setSponsorForm(EMPTY_SPONSOR_FORM);
     }
-    setSponsorNotice('Sponsor removed — live site synced.');
+    syncSponsorsDb(updated, 'Sponsor removed');
   };
 
   const handleResetSponsors = () => {
     const defaults = resetSponsors();
-    setSponsors(defaults);
     setEditingSponsorId(null);
     setSponsorForm(EMPTY_SPONSOR_FORM);
-    setSponsorNotice('Restored default Current Sponsors & Partners.');
+    syncSponsorsDb(defaults, 'Restored default Current Sponsors & Partners');
   };
 
   const handleMoveSponsor = (index, direction) => {
@@ -231,9 +285,7 @@ export default function AdminPortalPage() {
     if (target < 0 || target >= sponsors.length) return;
     const updated = [...sponsors];
     [updated[index], updated[target]] = [updated[target], updated[index]];
-    setSponsors(updated);
-    saveSponsors(updated);
-    setSponsorNotice('Updated sponsor display order — live site synced.');
+    syncSponsorsDb(updated, 'Updated sponsor display order');
   };
 
   // ── Core Team handlers ─────────────────────────────────────────────────────
@@ -263,18 +315,18 @@ export default function AdminPortalPage() {
       ? team.map((m) => (m.id === editingTeamId ? nextMember : m))
       : [...team, nextMember];
 
-    setTeam(updated);
-    saveTeam(updated);
+    const wasEditing = Boolean(editingTeamId);
     const nextColorKeys = ['cyan', 'pink', 'amber'];
     setTeamForm({
       ...EMPTY_TEAM_FORM,
       accentKey: nextColorKeys[updated.length % nextColorKeys.length],
     });
     setEditingTeamId(null);
-    setTeamNotice(
-      editingTeamId
-        ? `Updated "${nextMember.name}" — live site synced.`
-        : `Added "${nextMember.name}" to Core Organizing Team.`
+    syncTeamDb(
+      updated,
+      wasEditing
+        ? `Updated "${nextMember.name}"`
+        : `Added "${nextMember.name}" to Core Organizing Team`
     );
   };
 
@@ -293,21 +345,18 @@ export default function AdminPortalPage() {
 
   const handleDeleteTeam = (id) => {
     const updated = team.filter((m) => m.id !== id);
-    setTeam(updated);
-    saveTeam(updated);
     if (editingTeamId === id) {
       setEditingTeamId(null);
       setTeamForm(EMPTY_TEAM_FORM);
     }
-    setTeamNotice('Team member removed — live site synced.');
+    syncTeamDb(updated, 'Team member removed');
   };
 
   const handleResetTeam = () => {
     const defaults = resetTeam();
-    setTeam(defaults);
     setEditingTeamId(null);
     setTeamForm(EMPTY_TEAM_FORM);
-    setTeamNotice('Restored default Core Organizing Team.');
+    syncTeamDb(defaults, 'Restored default Core Organizing Team');
   };
 
   const handleMoveTeam = (index, direction) => {
@@ -315,9 +364,7 @@ export default function AdminPortalPage() {
     if (target < 0 || target >= team.length) return;
     const updated = [...team];
     [updated[index], updated[target]] = [updated[target], updated[index]];
-    setTeam(updated);
-    saveTeam(updated);
-    setTeamNotice('Updated team display order — live site synced.');
+    syncTeamDb(updated, 'Updated team display order');
   };
 
   const handlePickTeamFile = (e) => {
@@ -333,9 +380,7 @@ export default function AdminPortalPage() {
     const trimmed = contactHeadingInput.trim();
     if (!trimmed) return;
     const nextData = { ...contactsData, heading: trimmed };
-    setContactsData(nextData);
-    saveContacts(nextData);
-    setContactNotice('Updated Contact Us heading — live site synced.');
+    syncContactsDb(nextData, 'Updated Contact Us heading');
   };
 
   const handleSubmitContact = (e) => {
@@ -354,20 +399,19 @@ export default function AdminPortalPage() {
       ? contactsData.contacts.map((c) => (c.id === editingContactId ? nextEntry : c))
       : [...contactsData.contacts, nextEntry];
 
+    const wasEditing = Boolean(editingContactId);
     const nextData = { ...contactsData, contacts: updatedContacts };
-    setContactsData(nextData);
-    saveContacts(nextData);
-
     const accentCycle = ['cyan', 'pink', 'amber', 'emerald'];
     setContactForm({
       ...EMPTY_CONTACT_FORM,
       accentKey: accentCycle[updatedContacts.length % accentCycle.length],
     });
     setEditingContactId(null);
-    setContactNotice(
-      editingContactId
-        ? `Updated "${nextEntry.name}" — live site synced.`
-        : `Added "${nextEntry.name}" to Contact Us & Partnerships.`
+    syncContactsDb(
+      nextData,
+      wasEditing
+        ? `Updated "${nextEntry.name}"`
+        : `Added "${nextEntry.name}" to Contact Us & Partnerships`
     );
   };
 
@@ -389,13 +433,11 @@ export default function AdminPortalPage() {
       ...contactsData,
       contacts: contactsData.contacts.filter((c) => c.id !== id),
     };
-    setContactsData(nextData);
-    saveContacts(nextData);
     if (editingContactId === id) {
       setEditingContactId(null);
       setContactForm(EMPTY_CONTACT_FORM);
     }
-    setContactNotice('Contact removed — live site synced.');
+    syncContactsDb(nextData, 'Contact removed');
   };
 
   const handleMoveContact = (index, direction) => {
@@ -404,18 +446,15 @@ export default function AdminPortalPage() {
     const updated = [...contactsData.contacts];
     [updated[index], updated[target]] = [updated[target], updated[index]];
     const nextData = { ...contactsData, contacts: updated };
-    setContactsData(nextData);
-    saveContacts(nextData);
-    setContactNotice('Updated contact display order — live site synced.');
+    syncContactsDb(nextData, 'Updated contact display order');
   };
 
   const handleResetContacts = () => {
     const defaults = resetContacts();
-    setContactsData(defaults);
     setContactHeadingInput(defaults.heading);
     setEditingContactId(null);
     setContactForm(EMPTY_CONTACT_FORM);
-    setContactNotice('Restored default Contact Us & Partnerships.');
+    syncContactsDb(defaults, 'Restored default Contact Us & Partnerships');
   };
 
   const liveSiteUrl = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
@@ -501,8 +540,23 @@ export default function AdminPortalPage() {
               <h1 className="font-cinzel text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-white">
                 HACKED 5.0 — Admin Portal
               </h1>
-              <p className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-400">
-                LIVE CONTENT MANAGEMENT
+              <p className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-slate-400 flex items-center gap-2">
+                <span>LIVE CONTENT MANAGEMENT</span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 border text-[9px] ${
+                    dbStatus === 'connected'
+                      ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
+                      : dbStatus === 'checking'
+                        ? 'border-amber-400/35 bg-amber-500/10 text-amber-300'
+                        : 'border-white/15 bg-white/5 text-slate-400'
+                  }`}
+                >
+                  {dbStatus === 'connected'
+                    ? '● NEON DB CONNECTED'
+                    : dbStatus === 'checking'
+                      ? '○ CONNECTING NEON...'
+                      : '○ LOCAL CACHE (API OFFLINE)'}
+                </span>
               </p>
             </div>
           </div>

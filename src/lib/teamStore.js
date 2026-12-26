@@ -1,4 +1,4 @@
-import { toGoogleDriveImageUrl } from './sponsorsStore';
+import { toGoogleDriveImageUrl } from './sponsorsStore.js';
 
 export const TEAM_STORAGE_KEY = 'hacked5_core_team_v2';
 export const TEAM_UPDATED_EVENT = 'hacked5:team-updated';

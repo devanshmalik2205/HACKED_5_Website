@@ -26,6 +26,14 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(BUILD_VERSION),
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [react(), versionManifestPlugin()],
   resolve: {
     alias: {

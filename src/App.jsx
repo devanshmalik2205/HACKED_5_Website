@@ -30,6 +30,7 @@ import {
   CONTACTS_UPDATED_EVENT,
   loadContacts,
 } from './lib/contactsStore';
+import { fetchRemoteContent } from './lib/contentApi';
 import ProfileDropdown from './components/kokonutui/profile-dropdown';
 import {
   Home as HomeIcon,
@@ -468,6 +469,15 @@ function HackedAppContent() {
     window.addEventListener(SPONSORS_UPDATED_EVENT, syncSponsors);
     window.addEventListener(TEAM_UPDATED_EVENT, syncTeam);
     window.addEventListener(CONTACTS_UPDATED_EVENT, syncContacts);
+
+    // Hydrate latest Sponsors, Core Team & Contacts from Neon DB (via Render API)
+    fetchRemoteContent().then((remote) => {
+      if (!remote) return;
+      if (Array.isArray(remote.sponsors)) setCurrentSponsors(remote.sponsors);
+      if (Array.isArray(remote.team)) setCoreTeam(remote.team);
+      if (remote.contactsData) setContactData(remote.contactsData);
+    });
+
     return () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener(SPONSORS_UPDATED_EVENT, syncSponsors);
