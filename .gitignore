@@ -24,11 +24,8 @@ dist-ssr
 *.sw?
 .originkit/
 
-# Environment variables
+# Environment variables & local Neon link
 .env
-.env.*
-!.env.example
-# Environment variables
 .env.*
 !.env.example
 .neon
